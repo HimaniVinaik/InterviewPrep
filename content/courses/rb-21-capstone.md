@@ -474,33 +474,33 @@ Daily rhythm (30–60 min): concepts → hand calculation → code (run the exam
 > Fit residuals are not accuracy. Small rotation errors grow with distance.
 
 ? With speed control on, why does the coarse-registration run still touch protected bone?
-- [ ] speed control is disabled for coarse registration
 - [x] the clearance is computed from the *estimated* pose; with mm-level registration error, the software believes the cutter is further away than it is
+- [ ] speed control is disabled for coarse registration
 - [ ] the voxel grid is too coarse
 > A safety function is only as good as its inputs.
 
 ? Why are probe points computed with the *calibrated* tip offset rather than the true one?
 - [ ] it's faster
-- [x] to model reality: errors from each stage propagate into the next, and the end-to-end check must include them
 - [ ] the true offset is unknown to the simulator
+- [x] to model reality: errors from each stage propagate into the next, and the end-to-end check must include them
 > End-to-end tests should include the real error chain.
 
 ? Which check catches a pivot calibration done without rotating the tool?
-- [ ] the round-trip test
 - [x] the singular-value (rank) check on the stacked system
+- [ ] the round-trip test
 - [ ] the voxel overcut count
 > Without rotation, the tip offset is unobservable, and the system is rank-deficient.
 
 ? Changing the planned cut depth should cause which recomputation?
 - [ ] registration and everything after it
-- [x] only the plan-dependent nodes; registration is unaffected
 - [ ] nothing until restart
+- [x] only the plan-dependent nodes; registration is unaffected
 > That's the point of the dependency graph.
 
 ? In the real-time design, what should happen when the latest tracking pose is stale?
 - [ ] reuse the last pose and keep cutting
-- [ ] extrapolate indefinitely
 - [x] command speed 0 until fresh, valid poses arrive
+- [ ] extrapolate indefinitely
 > Missing or stale input → safe output.
 :::
 

@@ -556,8 +556,8 @@ Neither side ever waits for the other. The reader sees a strictly increasing seq
 > The writer keeps the last sample(s) and sends them to late joiners.
 
 ? A reader requests RELIABLE but the writer offers BEST_EFFORT. What happens?
-- [ ] the reader receives data best-effort
 - [x] they don't match; no data flows, and an incompatibility status is raised
+- [ ] the reader receives data best-effort
 - [ ] the writer is upgraded to reliable
 > A requested QoS must be at most as strict as the offered one.
 
@@ -568,20 +568,20 @@ Neither side ever waits for the other. The reader sees a strictly increasing seq
 > Replies may arrive out of order or after a timeout.
 
 ? A command's reply never arrives within the timeout. What should the client do?
+- [x] treat it as failed and tell the user (and only retry if the command is idempotent)
 - [ ] assume it succeeded
 - [ ] resend it forever
-- [x] treat it as failed and tell the user (and only retry if the command is idempotent)
 > Silence isn't success.
 
 ? A topic type is "appendable" and v2 adds a field at the end. What happens when a v1 reader receives v2 data?
-- [x] it reads the fields it knows and ignores the rest
 - [ ] it crashes
 - [ ] it reads garbage into the existing fields
+- [x] it reads the fields it knows and ignores the rest
 > That is the point of appendable extensibility.
 
 ? Why use a triple buffer instead of a single mutex-protected struct for 300 Hz snapshots?
-- [ ] it uses less memory
 - [x] neither the writer nor the reader ever blocks, and the reader always gets a complete, newest snapshot
+- [ ] it uses less memory
 - [ ] mutexes don't work across threads
 > Intermediate frames may be skipped, which is fine for state.
 :::

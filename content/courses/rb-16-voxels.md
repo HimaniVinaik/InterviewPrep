@@ -372,33 +372,33 @@ Read the output from top to bottom. At the top, the clearance (6.66 mm) is set b
 
 :::quiz Voxels and cutting
 ? A grid has origin (10, 0, 0) mm and spacing 0.5 mm. Where is the centre of voxel (4, 0, 0)?
-- [ ] (12.0, 0, 0)
 - [x] (12.25, 0.25, 0.25)
+- [ ] (12.0, 0, 0)
 - [ ] (14.0, 0, 0)
 > `origin + h(i + ½, j + ½, k + ½) = (10 + 0.5·4.5, 0.25, 0.25)`.
 
 ? Why sweep a capsule between ticks instead of placing a sphere at each tick?
 - [ ] capsules are cheaper to compute
-- [x] the cutter moves between ticks, so spheres at sampled positions miss the material between them (ridges)
 - [ ] spheres can't be voxelised
+- [x] the cutter moves between ticks, so spheres at sampled positions miss the material between them (ridges)
 > The burr cut the whole path. The swept volume is the capsule.
 
 ? What is the volume of a capsule with radius 2 mm and segment length 10 mm?
-- [x] about 159 mm³
 - [ ] about 126 mm³
+- [x] about 159 mm³
 - [ ] about 33.5 mm³
 > `π·4·10 + (4/3)π·8 = 125.7 + 33.5 ≈ 159.2` mm³.
 
 ? What does the distance transform provide for speed control?
 - [ ] the volume left to cut
-- [x] the distance from any voxel to the nearest protected voxel, precomputed so a lookup is cheap
 - [ ] the cutter's velocity
+- [x] the distance from any voxel to the nearest protected voxel, precomputed so a lookup is cheap
 > Then each tick needs only a lookup (and the cutter radius subtracted).
 
 ? The speed law is `v = v_max · clamp((d − 0.5)/(3 − 0.5), 0, 1)`. What speed at d = 1.75 mm?
+- [x] v_max / 2
 - [ ] 0
 - [ ] v_max
-- [x] v_max / 2
 > `(1.75 − 0.5)/2.5 = 0.5`.
 
 ? Why add hysteresis to the stop/start logic?

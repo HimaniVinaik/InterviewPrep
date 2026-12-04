@@ -425,9 +425,9 @@ After an overrun there are two policies. **Re-anchor** (as here): skip the lost 
 
 :::quiz Threads and architecture
 ? In a layered architecture, which dependency is allowed?
-- [x] the workflow layer calling a registration function in the maths library
 - [ ] the maths library calling a UI widget to show progress
 - [ ] the device driver calling the workflow state machine directly
+- [x] the workflow layer calling a registration function in the maths library
 > Dependencies point downward. Upward notification goes through a registered callback or interface.
 
 ? Why should tracking data from the service thread be passed through a latest-value slot rather than a queue?
@@ -443,8 +443,8 @@ After an overrun there are two policies. **Re-anchor** (as here): skip the lost 
 > Use `next += period; sleep_until(next);`.
 
 ? An exception escapes the function running in a `std::thread`. What happens?
-- [ ] it's rethrown in the thread that calls `join()`
 - [x] `std::terminate` is called and the process ends
+- [ ] it's rethrown in the thread that calls `join()`
 - [ ] it's silently ignored
 > Catch at the top of the thread and pass a `std::exception_ptr` to the owner.
 
@@ -455,8 +455,8 @@ After an overrun there are two policies. **Re-anchor** (as here): skip the lost 
 > The control thread owns the model. Requests are its only input from the UI.
 
 ? Startup fails at the communication step. What should happen?
-- [ ] continue without communication and hope
 - [x] undo the completed steps in reverse order and show a clear error
+- [ ] continue without communication and hope
 - [ ] restart the computer
 > No half-initialised running. RAII gives reverse teardown.
 

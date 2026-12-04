@@ -498,13 +498,13 @@ The exhaustive search is the key engineering move. The invariants are "never in 
 :::quiz Reactive graphs and state machines
 ? In push-dirty / pull-compute evaluation, what happens when an input is set?
 - [ ] all dependents are recomputed immediately
-- [x] dependents are only marked dirty; they recompute when someone reads them
 - [ ] nothing until the next frame
+- [x] dependents are only marked dirty; they recompute when someone reads them
 > Marking is cheap. Computation happens lazily on demand.
 
 ? A derived node recomputes and gets exactly its previous value. With early cut-off, what happens downstream?
-- [ ] everything downstream recomputes anyway
 - [x] its version doesn't change, so dependents see unchanged inputs and skip their computations
+- [ ] everything downstream recomputes anyway
 - [ ] the graph throws an error
 > Versions change only when values change.
 
@@ -522,13 +522,13 @@ The exhaustive search is the key engineering move. The invariants are "never in 
 
 ? The user goes back from planning to registration and changes the points. What should happen to the plan approval?
 - [ ] nothing; the plan was already approved
-- [x] it's invalidated, so cutting requires re-approval
 - [ ] the plan is deleted
+- [x] it's invalidated, so cutting requires re-approval
 > Downstream approvals depend on upstream data.
 
 ? Where should the guard "can't leave cutting while the tool is running" live?
-- [ ] in the UI button handler
 - [x] in the cutting state's `canExit()`
+- [ ] in the UI button handler
 - [ ] in the tool driver
 > Every path out of the state goes through the guard, whichever UI element triggers it.
 

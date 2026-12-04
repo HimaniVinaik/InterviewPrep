@@ -538,27 +538,27 @@ Note the member order: `worker_` is declared **last**. Members are constructed i
 > The whole family is chosen at one point.
 
 ? What does the Command pattern add over calling `plan.adjustDepth(1)` directly?
-- [ ] nothing
 - [x] requests become objects that can be queued to another thread, logged, and undone
+- [ ] nothing
 - [ ] faster execution
 > That's why UI → control-thread requests are commands.
 
 ? An observer is destroyed but never unsubscribes. What happens on the next notification?
 - [ ] it's skipped automatically
-- [x] a callback runs into a destroyed object: undefined behaviour
 - [ ] a compile error
+- [x] a callback runs into a destroyed object: undefined behaviour
 > Use tokens or RAII subscriptions.
 
 ? Which pattern isolates a vendor's units and quaternion order from the rest of the system?
+- [x] Adapter
 - [ ] Bridge
 - [ ] Mediator
-- [x] Adapter
 > One conversion point, tested once.
 
 ? In an Active Object, why can the object's internal state be lock-free?
 - [ ] atomics are used everywhere
-- [x] only the object's own worker thread ever touches it; callers just enqueue requests
 - [ ] the state is const
+- [x] only the object's own worker thread ever touches it; callers just enqueue requests
 > The queue is the only shared structure, and it's protected.
 
 ? In the ActiveObject class, why must the `std::thread` member be declared last?
