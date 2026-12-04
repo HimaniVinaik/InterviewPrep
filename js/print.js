@@ -175,6 +175,29 @@
       if (s) s.textContent = s.textContent.replace(/^\s*show\s+/i, '').replace(/^./, c => c.toUpperCase());
     });
     root.querySelectorAll('.copy-btn').forEach(b => b.remove());
+    // Quizzes: options become a static list, explanations move to an answer key after the questions.
+    root.querySelectorAll('.quiz').forEach(qz => {
+      const key = [];
+      qz.querySelectorAll('.quiz-q').forEach((q, k) => {
+        const ans = +q.dataset.answer;
+        q.querySelectorAll('.quiz-opt').forEach(b => {
+          const d = document.createElement('div');
+          d.className = 'quiz-opt';
+          d.innerHTML = b.innerHTML;
+          b.replaceWith(d);
+        });
+        const ex = q.querySelector('.quiz-expl');
+        const opt = q.querySelectorAll('.quiz-opt')[ans];
+        key.push('<li><strong>' + (k + 1) + ' → ' + String.fromCharCode(65 + ans) + '</strong> (' +
+          (opt ? opt.querySelector('.quiz-text').innerHTML : '') + ')' + (ex ? ex.innerHTML.replace('<p class="quiz-verdict"></p>', '') : '') + '</li>');
+        if (ex) ex.remove();
+      });
+      const foot = qz.querySelector('.quiz-foot');
+      if (foot) foot.remove();
+      const score = qz.querySelector('.quiz-score');
+      if (score) score.textContent = '';
+      qz.insertAdjacentHTML('beforeend', '<div class="quiz-key"><div class="quiz-key-title">Answer key</div><ol class="quiz-key-list">' + key.join('') + '</ol></div>');
+    });
     root.querySelectorAll('.codeblock').forEach(cb => {
       const code = cb.querySelector('pre code');
       if (!code) return;
@@ -213,7 +236,7 @@
       if (p.id === 'problems') bits.push(probs + ' problems with solutions');
       else {
         const n = M.sections[p.id].groups.reduce((s, g) => s + g.items.length, 0);
-        const label = { docs: 'C/C++ guides', design: 'design guides', math: 'math guides', learn: 'Learn guides', courses: 'AI course levels' }[p.id] || p.title + ' guides';
+        const label = { docs: 'C/C++ guides', design: 'design guides', math: 'math guides', learn: 'Learn guides', courses: 'course levels (AI & ML, Robotics Math & Design)' }[p.id] || p.title + ' guides';
         bits.push(n + ' ' + label);
       }
     }

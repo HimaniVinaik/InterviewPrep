@@ -128,6 +128,45 @@
     return '<div class="codeblock"><div class="code-head"><span>' + esc(label) + '</span><button class="copy-btn" type="button">Copy</button></div><pre><code>' + highlight(code, lang.toLowerCase()) + '</code></pre></div>';
   }
 
+  // Parse the body of a :::quiz block into questions; returns the quiz HTML.
+  function parseQuiz(lines) {
+    const qs = [];
+    let cur = null, inFence = false;
+    for (const raw of lines) {
+      const l = raw.replace(/\s+$/, '');
+      if (/^\s*```/.test(l)) inFence = !inFence;
+      let m;
+      if (!inFence && (m = l.match(/^\?\s+(.*)$/))) { cur = { stem: [m[1]], opts: [], expl: [] }; qs.push(cur); continue; }
+      if (!cur) { if (l.trim()) throw new Error('quiz: text before the first "? question" line: ' + l); continue; }
+      if (!inFence && (m = l.match(/^-\s+\[( |x|X)\]\s+(.*)$/))) { cur.opts.push({ text: m[2], ok: m[1] !== ' ' }); continue; }
+      if (!inFence && (m = l.match(/^>\s?(.*)$/)) && cur.opts.length) { cur.expl.push(m[1]); continue; }
+      if (cur.opts.length) { if (l.trim()) throw new Error('quiz: unexpected line after options: ' + l); continue; }
+      cur.stem.push(raw);
+    }
+    qs.forEach((q, k) => {
+      const right = q.opts.filter(o => o.ok).length;
+      if (q.opts.length < 2 || right !== 1) throw new Error('quiz question ' + (k + 1) + ' needs ≥2 options and exactly one [x]: ' + q.stem[0]);
+    });
+    if (!qs.length) throw new Error('quiz has no questions');
+    return qs;
+  }
+
+  function quizBlock(title, lines) {
+    let qs;
+    try { qs = parseQuiz(lines); }
+    catch (e) { return '<blockquote class="danger"><p><strong>Quiz error:</strong> ' + esc(e.message) + '</p></blockquote>'; }
+    let h = '<div class="quiz" data-total="' + qs.length + '"><div class="quiz-head"><span class="quiz-title">📝 ' + inline(title || 'Quiz') + '</span>' +
+      '<span class="quiz-score">' + qs.length + ' questions</span></div>';
+    qs.forEach((q, k) => {
+      const answer = q.opts.findIndex(o => o.ok);
+      h += '<div class="quiz-q" data-answer="' + answer + '"><div class="quiz-stem"><span class="quiz-num">' + (k + 1) + '.</span>' + render(q.stem.join('\n')) + '</div>' +
+        '<div class="quiz-opts">' + q.opts.map((o, j) => '<button type="button" class="quiz-opt" data-i="' + j + '"><span class="quiz-letter">' +
+          String.fromCharCode(65 + j) + '</span><span class="quiz-text">' + inline(o.text) + '</span></button>').join('') + '</div>' +
+        '<div class="quiz-expl" hidden><p class="quiz-verdict"></p>' + (q.expl.length ? render(q.expl.join('\n')) : '') + '</div></div>';
+    });
+    return h + '<div class="quiz-foot"><span class="quiz-result"></span><button type="button" class="btn btn-sm quiz-reset" hidden>Try again</button></div></div>';
+  }
+
   function splitRow(r) {
     r = r.trim().replace(/^\|/, '').replace(/\|$/, '');
     // allow escaped pipes \| inside cells (no regex lookbehind for older Safari)
@@ -153,6 +192,25 @@
         while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) { buf.push(lines[i].slice(Math.min(indent, lines[i].search(/\S|$/)))); i++; }
         i++;
         html += codeBlock(buf.join('\n'), lang);
+        continue;
+      }
+      // Quiz block (multiple choice, instant feedback — wired up in app.js, answer key in the PDF):
+      //   :::quiz Optional title
+      //   ? Question text (more lines / code fences allowed until the first option)
+      //   - [ ] wrong option
+      //   - [x] correct option          (exactly one per question)
+      //   > Explanation shown after answering (several > lines allowed)
+      //   :::
+      if ((m = l.match(/^:::\s*quiz\s*(.*)$/))) {
+        const buf = [];
+        let inFence = false;
+        i++;
+        while (i < lines.length && !(!inFence && /^:::\s*$/.test(lines[i]))) {
+          if (/^\s*```/.test(lines[i])) inFence = !inFence;
+          buf.push(lines[i]); i++;
+        }
+        i++;
+        html += quizBlock(m[1].trim(), buf);
         continue;
       }
       // Collapsible block:  :::details Summary text  …  :::   (used for exercise solutions)

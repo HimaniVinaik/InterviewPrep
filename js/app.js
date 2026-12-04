@@ -15,7 +15,8 @@
   const starred = store.get('starred', {}); // problemKey -> 1
   const readMap = store.get('read', {});    // section/id -> timestamp
   const notes = store.get('notes', {});     // problemKey -> { text, updated }
-  const save = () => { store.set('solved', solved); store.set('starred', starred); store.set('read', readMap); store.set('notes', notes); };
+  const quizBest = store.get('quiz', {});   // section/article#n -> { best, total, updated }
+  const save = () => { store.set('solved', solved); store.set('starred', starred); store.set('read', readMap); store.set('notes', notes); store.set('quiz', quizBest); };
 
   /* ---------------- Icons ---------------- */
   const ICON = {
@@ -164,7 +165,10 @@
       ['math', 'Math', 'Complexity, combinatorics, probability, number theory, floats, fixed-point, linear algebra.'],
       ['learn', 'Learn', 'Algorithms, data structures, debugging, coding standards, embedded, OS, CUDA, AI, Python.'],
     ];
-    if (levels.length) tiles.push(['courses', 'Courses', `AI & Machine Learning from zero: ${levels.length} hands-on levels — maths, NumPy, C++, PyTorch, CNNs, transformers.`]);
+    if (levels.length) {
+      const nRb = levels.filter(a => a.id.startsWith('rb-')).length, nAi = levels.filter(a => a.id.startsWith('ai-')).length;
+      tiles.push(['courses', 'Courses', `${nRb ? `Robotics Math & Design (${nRb} levels): transforms, calibration, registration, shape models, planning, patterns. ` : ''}${nAi ? `AI & Machine Learning (${nAi} levels): maths, NumPy, C++, PyTorch, CNNs, transformers.` : ''}`]);
+    }
     app.innerHTML = `
       <section class="hero">
         <h1>Forge your interview skills.</h1>
@@ -181,7 +185,7 @@
         <div class="card stat"><div class="num">${solvedN}<span class="faint" style="font-size:16px">/${probs.length}</span></div><div class="lbl">Problems solved</div>${bar(solvedN, probs.length)}</div>
         <div class="card stat"><div class="num">${readN}<span class="faint" style="font-size:16px">/${arts.length}</span></div><div class="lbl">Guides completed</div>${bar(readN, arts.length)}</div>
         <div class="card stat"><div class="num">${PATTERN_IDS.filter(id => P[id].problems.length && P[id].problems.every(p => solved[p.key])).length}<span class="faint" style="font-size:16px">/${PATTERN_IDS.length}</span></div><div class="lbl">Patterns mastered</div></div>
-        ${levels.length ? `<div class="card stat"><div class="num">${levelsN}<span class="faint" style="font-size:16px">/${levels.length}</span></div><div class="lbl">AI course levels done</div>${bar(levelsN, levels.length)}</div>` : ''}
+        ${levels.length ? `<div class="card stat"><div class="num">${levelsN}<span class="faint" style="font-size:16px">/${levels.length}</span></div><div class="lbl">Course levels done</div>${bar(levelsN, levels.length)}</div>` : ''}
         <div class="card stat"><div class="num">${starredList.length}</div><div class="lbl">Starred for review</div></div>
       </div>
       <h2 class="section-title">🎯 Focus areas</h2>
@@ -424,6 +428,62 @@
         </div>
         ${footer()}
       </div></div>`;
+    initQuizzes(key);
+  }
+
+  /* ---------------- Quizzes (:::quiz blocks rendered by markdown.js) ---------------- */
+  function quizStatus(qz) {
+    const qs = [...qz.querySelectorAll('.quiz-q')];
+    const answered = qs.filter(q => q.dataset.chosen !== undefined);
+    const right = answered.filter(q => q.dataset.chosen === q.dataset.answer).length;
+    return { total: qs.length, answered: answered.length, right };
+  }
+  function drawQuizScore(qz) {
+    const st = quizStatus(qz);
+    const best = quizBest[qz.dataset.quiz];
+    const bestTxt = best ? ` · best ${best.best}/${best.total}` : '';
+    qz.querySelector('.quiz-score').textContent = st.answered
+      ? `${st.right}/${st.answered} correct${st.answered < st.total ? ` · ${st.total - st.answered} left` : ''}${bestTxt}`
+      : `${st.total} questions${bestTxt}`;
+    const done = st.answered === st.total;
+    qz.querySelector('.quiz-reset').hidden = !st.answered;
+    qz.querySelector('.quiz-result').textContent = done
+      ? (st.right === st.total ? `🎉 Perfect — ${st.right}/${st.total}!` : `You scored ${st.right}/${st.total}. Review the explanations, then try again.`)
+      : '';
+    return st;
+  }
+  function initQuizzes(articleKey) {
+    app.querySelectorAll('.quiz').forEach((qz, n) => { qz.dataset.quiz = articleKey + '#' + n; drawQuizScore(qz); });
+  }
+  function answerQuiz(btn) {
+    const q = btn.closest('.quiz-q'), qz = btn.closest('.quiz');
+    if (!q || !qz || q.dataset.chosen !== undefined) return;      // one attempt per question
+    const chosen = btn.dataset.i, answer = q.dataset.answer;
+    q.dataset.chosen = chosen;
+    q.querySelectorAll('.quiz-opt').forEach(b => {
+      b.disabled = true;
+      if (b.dataset.i === answer) b.classList.add('correct');
+      else if (b === btn) b.classList.add('wrong');
+    });
+    const ok = chosen === answer;
+    q.classList.add(ok ? 'is-right' : 'is-wrong');
+    const ex = q.querySelector('.quiz-expl');
+    ex.querySelector('.quiz-verdict').textContent = ok ? '✓ Correct.' : '✗ Not quite — the answer is ' + String.fromCharCode(65 + +answer) + '.';
+    ex.hidden = false;
+    const st = drawQuizScore(qz);
+    if (st.answered === st.total && qz.dataset.quiz) {
+      const prev = quizBest[qz.dataset.quiz];
+      if (!prev || st.right > prev.best) { quizBest[qz.dataset.quiz] = { best: st.right, total: st.total, updated: Date.now() }; save(); drawQuizScore(qz); }
+    }
+  }
+  function resetQuiz(qz) {
+    qz.querySelectorAll('.quiz-q').forEach(q => {
+      delete q.dataset.chosen;
+      q.classList.remove('is-right', 'is-wrong');
+      q.querySelectorAll('.quiz-opt').forEach(b => { b.disabled = false; b.classList.remove('correct', 'wrong'); });
+      q.querySelector('.quiz-expl').hidden = true;
+    });
+    drawQuizScore(qz);
   }
 
   /* ---------------- Mock interview ---------------- */
@@ -782,6 +842,10 @@
       });
       return;
     }
+    const qopt = e.target.closest('.quiz-opt');
+    if (qopt) { answerQuiz(qopt); return; }
+    const qreset = e.target.closest('.quiz-reset');
+    if (qreset) { resetQuiz(qreset.closest('.quiz')); return; }
     const copy = e.target.closest('.copy-btn');
     if (copy) {
       const code = copy.closest('.codeblock').querySelector('code').innerText;
@@ -803,7 +867,7 @@
         const p = pool[Math.floor(Math.random() * pool.length)];
         location.hash = `#/problems/${p.pattern}/${p.slug}`;
       } else if (a === 'export') {
-        const blob = new Blob([JSON.stringify({ solved, starred, read: readMap, notes, mockHistory }, null, 1)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ solved, starred, read: readMap, notes, quiz: quizBest, mockHistory }, null, 1)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const l = document.createElement('a'); l.href = url; l.download = 'prepforge-progress.json'; l.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -813,6 +877,7 @@
           try {
             const d = JSON.parse(await inp.files[0].text());
             Object.assign(solved, d.solved || {}); Object.assign(starred, d.starred || {}); Object.assign(readMap, d.read || {}); Object.assign(notes, d.notes || {});
+            for (const [k, v] of Object.entries(d.quiz || {})) { if (!quizBest[k] || (v && v.best > quizBest[k].best)) quizBest[k] = v; }
             if (Array.isArray(d.mockHistory)) { const ids = new Set(mockHistory.map(h => h.id)); d.mockHistory.forEach(h => { if (!ids.has(h.id)) mockHistory.push(h); }); mockHistory.sort((a, b) => b.date - a.date); saveMock(); }
             save(); toast('Progress imported'); route();
           } catch (err) { toast('Invalid file'); }

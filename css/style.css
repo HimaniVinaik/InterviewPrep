@@ -461,3 +461,31 @@ footer.site-foot { text-align: center; color: var(--text-faint); font-size: 13px
 .export-main { border-color: var(--accent); background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--bg-elev); margin-bottom: 8px; }
 .export-here { border-color: var(--accent); }
 .export-main .btn, .card .btn-row .btn { white-space: nowrap; }
+
+/* Quizzes (:::quiz blocks) */
+.prose .quiz { border: 1px solid var(--border); border-radius: 14px; margin: 22px 0; background: var(--bg-elev); overflow: hidden; }
+.prose .quiz-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; background: var(--accent-soft); border-bottom: 1px solid var(--border); }
+.prose .quiz-title { font-weight: 700; }
+.prose .quiz-score { font-size: 13.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.prose .quiz-q { padding: 14px 16px 6px; border-bottom: 1px solid var(--border); }
+.prose .quiz-stem { display: flex; gap: 8px; }
+.prose .quiz-stem > div, .prose .quiz-stem > p { flex: 1; min-width: 0; }
+.prose .quiz-num { font-weight: 700; color: var(--accent); flex: 0 0 auto; }
+.prose .quiz-stem p { margin: 0 0 8px; }
+.prose .quiz-opts { display: grid; gap: 8px; margin: 4px 0 10px; }
+.prose .quiz-opt { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; font-size: 15px; cursor: pointer; transition: border-color .12s, background .12s; }
+.prose .quiz-opt:hover:not(:disabled) { border-color: var(--accent); }
+.prose .quiz-opt:disabled { cursor: default; }
+.prose .quiz-letter { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12.5px; font-weight: 700; background: var(--bg-soft); color: var(--text-dim); }
+.prose .quiz-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.prose .quiz-opt.correct { border-color: var(--easy); background: color-mix(in srgb, var(--easy) 12%, transparent); }
+.prose .quiz-opt.correct .quiz-letter { background: var(--easy); color: #fff; }
+.prose .quiz-opt.wrong { border-color: var(--hard); background: color-mix(in srgb, var(--hard) 10%, transparent); }
+.prose .quiz-opt.wrong .quiz-letter { background: var(--hard); color: #fff; }
+.prose .quiz-expl { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg-soft); font-size: 15px; }
+.prose .quiz-expl > :last-child { margin-bottom: 0; }
+.prose .quiz-verdict { font-weight: 700; margin: 0 0 4px; }
+.prose .quiz-q.is-right .quiz-verdict { color: var(--easy); }
+.prose .quiz-q.is-wrong .quiz-verdict { color: var(--hard); }
+.prose .quiz-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; min-height: 18px; }
+.prose .quiz-result { font-weight: 600; }

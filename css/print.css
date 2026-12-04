@@ -137,3 +137,21 @@ a { color: var(--accent); text-decoration: none; }
 .prose details.md-details { border: 1px solid var(--border); border-radius: 5pt; margin: 8pt 0; padding: 0 9pt 4pt; }
 .prose details.md-details > summary { list-style: none; font-weight: 700; color: var(--accent); padding: 5pt 0 3pt; }
 .prose details.md-details > summary::-webkit-details-marker { display: none; }
+
+/* Quizzes: questions with lettered options, then an answer key. */
+.prose .quiz { border: 1px solid var(--border); border-radius: 5pt; margin: 9pt 0; }
+.prose .quiz-head { padding: 4pt 9pt; background: #f2efff; font-weight: 700; color: var(--accent); border-radius: 5pt 5pt 0 0; break-after: avoid; }
+.prose .quiz-q { padding: 5pt 9pt 2pt; break-inside: avoid; }
+.prose .quiz-stem { display: flex; gap: 4pt; }
+.prose .quiz-stem > div, .prose .quiz-stem > p { flex: 1; min-width: 0; }
+.prose .quiz-num { font-weight: 700; color: var(--accent); }
+.prose .quiz-stem p { margin: 0 0 3pt; }
+.prose .quiz-opts { margin: 0 0 3pt 12pt; }
+.prose .quiz-opt { display: flex; gap: 5pt; margin: 1.5pt 0; }
+.prose .quiz-letter { font-weight: 700; color: var(--dim); min-width: 9pt; }
+.prose .quiz-letter::after { content: "."; }
+.prose .quiz-key { margin: 4pt 9pt 7pt; padding: 5pt 8pt; background: var(--soft); border-radius: 4pt; font-size: 8.8pt; }
+.prose .quiz-key-title { font-weight: 700; margin-bottom: 2pt; }
+.prose .quiz-key-list { margin: 0; padding-left: 0; list-style: none; }
+.prose .quiz-key-list li { margin: 2.5pt 0; }
+.prose .quiz-key-list p { margin: 1pt 0 0; }

@@ -44,7 +44,7 @@ window.MANIFEST = {
   sections: {
     courses: {
       title: 'Courses',
-      blurb: 'Structured, hands-on courses. AI & Machine Learning: from zero to building and training your own neural networks and CNNs — math made simple, every algorithm coded from scratch in Python (NumPy) and C++, then PyTorch. Each level has goals, theory, commented code, exercises with solutions, and external resources.',
+      blurb: 'Structured, hands-on courses. Robotics Math & Design: the vectors, transforms, calibration, registration, shape-modelling, planning and software patterns behind navigated surgical robots — with quizzes, coded examples and papers. AI & Machine Learning: from zero to building and training your own neural networks and CNNs — math made simple, every algorithm coded from scratch in Python (NumPy) and C++, then PyTorch. Each level has goals, theory, commented code, exercises with solutions, and external resources.',
       groups: [
         { name: 'AI Course · Part I — Start here & the math you need', items: [
           { id: 'ai-00-start', title: 'Level 0 · Course Map & Setup', desc: 'What AI/ML/DL are, how this course maps to an MS in AI, and setting up Python, NumPy and a C++ toolchain.', focus: true },
@@ -74,6 +74,38 @@ window.MANIFEST = {
           { id: 'ai-16-reinforcement-learning', title: 'Level 16 · Reinforcement Learning', desc: 'MDPs, Q-learning, policy gradients and DQN, with a from-scratch grid world.' },
           { id: 'ai-17-ml-systems', title: 'Level 17 · ML Systems: Speed, Deployment & Edge AI', desc: 'Profiling, quantisation, ONNX, TensorRT, CUDA kernels for ML, TinyML on microcontrollers.' },
           { id: 'ai-18-capstone', title: 'Level 18 · Capstones, Papers & the MS Roadmap', desc: 'Capstone projects, how to read papers, the full master’s-level curriculum map and resource list.' },
+        ] },
+        { name: 'Robotics Math & Design · Part I — Start here & core math', items: [
+          { id: 'rb-00-start', title: 'Level 0 · Course Map, Setup & How to Study', desc: 'What a navigated surgical robot computes, the 10-week plan, and setting up C++ with Eigen and GLM (plus optional NumPy).', focus: true },
+          { id: 'rb-01-vectors', title: 'Level 1 · Points, Vectors & 3D Geometry', desc: 'Units, norms, distances, angles, dot and cross products, projections, lines and planes — with hand calculations and GLM/Eigen code.' },
+          { id: 'rb-02-matrices', title: 'Level 2 · Matrices & Linear Systems', desc: 'Multiplication, transpose, determinant, inverse, rank, Gaussian elimination/LU/QR/Cholesky, and conditioning.' },
+          { id: 'rb-03-least-squares', title: 'Level 3 · Derivatives, Gradients & Least Squares', desc: 'Partial derivatives, gradients, Jacobians, residuals and RMS, normal equations vs QR, line and plane fitting, robust losses.' },
+          { id: 'rb-04-eigen-svd', title: 'Level 4 · Eigenvalues, SVD & PCA', desc: 'Eigen-decomposition, power iteration, the SVD, covariance and PCA, best-fit planes and principal axes.' },
+        ] },
+        { name: 'Robotics Math & Design · Part II — Rigid motion, tracking & calibration', items: [
+          { id: 'rb-05-rotations', title: 'Level 5 · Frames & Rotations', desc: 'Bases and change of basis, rotation matrices, Euler angles and gimbal lock, axis–angle, quaternions and slerp.', focus: true },
+          { id: 'rb-06-transforms', title: 'Level 6 · Homogeneous Transforms & Transform Chains', desc: '4×4 transforms, the aTb naming rule, composition and inverses, tracker graphs, tool tips, mirroring and layout pitfalls.', focus: true },
+          { id: 'rb-07-pivot-calibration', title: 'Level 7 · Pivot & Sphere Calibration', desc: 'Recover a tool tip or a joint centre from poses: stacked least squares, sphere fits, quality metrics and coverage checks.' },
+          { id: 'rb-08-anatomical-frames', title: 'Level 8 · Axes, Anatomical Frames & Nonlinear Least Squares', desc: 'Functional rotation axes, Gauss–Newton and Levenberg–Marquardt, landmark frames, relative bone pose and error propagation.' },
+        ] },
+        { name: 'Robotics Math & Design · Part III — Registration & shape modelling', items: [
+          { id: 'rb-09-rigid-registration', title: 'Level 9 · Paired-Point Registration (Kabsch & Horn)', desc: 'Centroids, cross-covariance, the SVD and quaternion closed forms, reflections, FRE vs TRE.', focus: true },
+          { id: 'rb-10-icp', title: 'Level 10 · ICP: Iterative Closest Point', desc: 'Nearest neighbours and k-d trees, point-to-point and point-to-plane ICP, outlier gating, annealing, restarts and degeneracy.', focus: true },
+          { id: 'rb-11-global-registration', title: 'Level 11 · Global Registration, Distance Fields & GICP', desc: 'Local minima, distance fields, Go-ICP style branch-and-bound, RANSAC, and Generalized-ICP fine alignment.' },
+          { id: 'rb-12-shape-models', title: 'Level 12 · Statistical Shape Models & Nelder–Mead', desc: 'Shapes as vectors, Procrustes alignment, PCA modes, fitting a shape model to sparse points with a regularised Nelder–Mead search.' },
+          { id: 'rb-13-rbf', title: 'Level 13 · RBF Interpolation & Mesh Deformation', desc: 'Gaussian and Wendland kernels, the saddle-point system with an affine tail, regularisation, smoothing and offsetting along normals.' },
+          { id: 'rb-14-pipelines', title: 'Level 14 · Building Registration Pipelines', desc: 'Sparse-point, CT-style and MRI-style pipelines end to end: masking, gating, validation metrics, failure modes and async execution.' },
+        ] },
+        { name: 'Robotics Math & Design · Part IV — Planning & cutting', items: [
+          { id: 'rb-15-planning', title: 'Level 15 · Alignment, Implant Planning & Gap Balancing', desc: 'Mechanical axes and alignment angles, CPAK, implants as transforms, resection planes, gap metrics and weighted planning objectives.' },
+          { id: 'rb-16-voxels', title: 'Level 16 · Voxels, Distance Fields & Cutting Simulation', desc: 'Voxel grids and voxelisation, distance transforms, swept-tool material removal, wall thickness and speed-control laws, safety boundaries.' },
+        ] },
+        { name: 'Robotics Math & Design · Part V — Software architecture for robotic systems', items: [
+          { id: 'rb-17-threads', title: 'Level 17 · Layers, Startup & the Threading Model', desc: 'Layered architecture, MVC/MVVM, initialisation order, control/UI/service threads, queues, frame rates and clean shutdown.' },
+          { id: 'rb-18-pubsub', title: 'Level 18 · Publish/Subscribe Middleware & DDS Concepts', desc: 'Topics, QoS, data feeds vs RPC, IDL and serialisation, snapshots and double buffering — and a tiny in-process bus in C++.' },
+          { id: 'rb-19-reactive', title: 'Level 19 · Reactive Data Graphs & State Machines', desc: 'Dirty-flag dependency graphs, sync vs async computers, change versions, cycle detection, and workflow state machines.' },
+          { id: 'rb-20-patterns', title: 'Level 20 · Design Patterns for Robotic Systems', desc: 'Factory, Strategy, State, Observer, Command, Mediator, Adapter, Facade, Bridge, Active Object, double buffering — in C++.' },
+          { id: 'rb-21-capstone', title: 'Level 21 · Capstone: a Navigation Geometry Sandbox', desc: 'Build and test a small C++ project tying transforms, calibration, registration, deformation and voxels together, plus a reading list.' },
         ] },
       ],
     },
