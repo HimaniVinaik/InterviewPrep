@@ -105,7 +105,7 @@ window.MANIFEST = {
           { id: 'rb-18-pubsub', title: 'Level 18 · Publish/Subscribe Middleware & DDS Concepts', desc: 'Topics, QoS, data feeds vs RPC, IDL and serialisation, snapshots and double buffering — and a tiny in-process bus in C++.' },
           { id: 'rb-19-reactive', title: 'Level 19 · Reactive Data Graphs & State Machines', desc: 'Dirty-flag dependency graphs, sync vs async computers, change versions, cycle detection, and workflow state machines.' },
           { id: 'rb-20-patterns', title: 'Level 20 · Design Patterns for Robotic Systems', desc: 'Factory, Strategy, State, Observer, Command, Mediator, Adapter, Facade, Bridge, Active Object, double buffering — in C++.' },
-          { id: 'rb-21-capstone', title: 'Level 21 · Capstone: a Navigation Geometry Sandbox', desc: 'Build and test a small C++ project tying transforms, calibration, registration, deformation and voxels together, plus a reading list.' },
+          { id: 'rb-21-capstone', title: 'Level 21 · Capstone: a Navigation Geometry Sandbox', desc: 'Build and test a small C++ sandbox tying transforms, pivot calibration, registration strategies, reactive updates and voxel cutting with speed control together — plus the 10-week plan and reading list.' },
         ] },
       ],
     },
