@@ -624,3 +624,25 @@ details.primer[open] > summary { border-bottom: 1px solid var(--border); }
   .ide-stdin, .ide-out { font-size: 16px; }
 }
 @media print { .ide-toolbar, .ce-keys, .ide-io { display: none !important; } }
+
+/* ---------------- Course catalog (#/courses) ---------------- */
+.course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.course-card, .course-hero { display: flex; flex-direction: column; gap: 10px; padding: 20px; }
+.course-hero { margin: 6px 0 22px; }
+.course-top { display: flex; gap: 14px; align-items: center; }
+.course-icon { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 28px; background: var(--accent-soft); }
+.course-icon.big { width: 64px; height: 64px; font-size: 34px; border-radius: 16px; }
+.course-top h2 { margin: 0 0 4px; font-size: 20px; }
+.course-top h2 a { color: var(--text); }
+.course-top h1 { margin: 0 0 4px; font-size: 28px; }
+.course-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13.5px; }
+.course-tagline { margin: 0; font-weight: 600; }
+.course-desc { margin: 0; font-size: 14.5px; }
+.course-card .btn-row, .course-hero .btn-row { margin-top: 4px; }
+.course-card .btn-row { margin-top: auto; padding-top: 4px; }
+.sidebar .sidebar-course { display: block; font-weight: 700; color: var(--text); padding: 4px 8px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+@media (max-width: 600px) {
+  .course-grid { grid-template-columns: 1fr; }
+  .course-card, .course-hero { padding: 16px; }
+  .course-top h1 { font-size: 23px; }
+}

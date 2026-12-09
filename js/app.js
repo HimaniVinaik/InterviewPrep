@@ -93,7 +93,7 @@
     all: 'Every problem with all its solutions, plus every Docs, Design, Math, Learn and Courses guide — one book.',
     problems: 'All patterns and problems: hints, every approach with code, walkthroughs and complexity analysis.',
     docs: 'The in-depth C/C++ guides.', design: 'Design patterns, LLD and HLD.', math: 'The math guides.',
-    learn: 'Algorithms, data structures, embedded, OS, CUDA, Python, AI and more.', courses: 'The AI & Machine Learning course, all levels.',
+    learn: 'Algorithms, data structures, embedded, OS, CUDA, Python, AI and more.', courses: 'Every course, all levels' + ((M.sections.courses && M.sections.courses.catalog) ? ': ' + M.sections.courses.catalog.map(c => c.title).join(', ') : '') + '.',
   };
   async function viewExport() {
     app.innerHTML = '<div class="loading">Loading downloads…</div>';
@@ -166,8 +166,9 @@
       ['learn', 'Learn', 'Algorithms, data structures, debugging, coding standards, embedded, OS, CUDA, AI, Python.'],
     ];
     if (levels.length) {
-      const nRb = levels.filter(a => a.id.startsWith('rb-')).length, nAi = levels.filter(a => a.id.startsWith('ai-')).length;
-      tiles.push(['courses', 'Courses', `${nRb ? `Robotics Math & Design (${nRb} levels): transforms, calibration, registration, shape models, planning, patterns. ` : ''}${nAi ? `AI & Machine Learning (${nAi} levels): maths, NumPy, C++, PyTorch, CNNs, transformers.` : ''}`]);
+      tiles.push(['courses', 'Courses', COURSES.length
+        ? COURSES.map(c => `${c.icon || ''} ${c.title} (${courseItems(c.id).length} levels)`).join(' · ') + '. Pick a course and work through it level by level.'
+        : `${levels.length} course levels.`]);
     }
     app.innerHTML = `
       <section class="hero">
@@ -397,15 +398,78 @@
       }).join('')}${footer()}`;
   }
 
-  function sidebarHtml(sec, cur) {
+  /* ---------------- Courses: a catalog of separate courses (#/courses, #/courses/<course>) ---------------- */
+  const CSEC = M.sections.courses;
+  const COURSES = (CSEC && CSEC.catalog) || [];
+  const courseById = cid => COURSES.find(c => c.id === cid);
+  const courseGroups = cid => CSEC.groups.filter(g => g.course === cid);
+  const courseItems = cid => courseGroups(cid).flatMap(g => g.items);
+  const courseOfItem = id => { const g = CSEC && CSEC.groups.find(x => x.items.some(it => it.id === id)); return g ? courseById(g.course) : null; };
+  const partName = name => name.replace(/^[^·]*·\s*/, '');
+  function courseProgress(cid) {
+    const items = courseItems(cid);
+    const done = items.filter(it => readMap['courses/' + it.id]).length;
+    const next = items.find(it => !readMap['courses/' + it.id]);
+    return { items, done, next };
+  }
+  function courseCta(c, pr) {
+    if (!pr.items.length) return '';
+    if (!pr.done) return `<a class="btn btn-primary" href="#/courses/${pr.items[0].id}">Start the course →</a>`;
+    if (pr.next) return `<a class="btn btn-primary" href="#/courses/${pr.next.id}">Continue: ${esc(pr.next.title.replace(/\s*·.*$/, ''))} →</a>`;
+    return `<span class="btn">🎉 Course complete</span>`;
+  }
+
+  function viewCourses() {
+    app.innerHTML = `<div class="page-head"><h1>Courses</h1><p>${esc(CSEC.blurb)}</p></div>
+      <div class="course-grid">${COURSES.map(c => {
+        const pr = courseProgress(c.id);
+        const parts = courseGroups(c.id).length;
+        return `<article class="card course-card">
+          <div class="course-top"><span class="course-icon" aria-hidden="true">${c.icon || '📘'}</span>
+            <div><h2><a href="#/courses/${c.id}">${esc(c.title)}</a></h2>
+            <div class="course-meta"><span class="chip">${esc(c.level || '')}</span><span class="faint">${pr.items.length} levels · ${parts} parts</span></div></div></div>
+          <p class="course-tagline">${esc(c.tagline || '')}</p>
+          <p class="muted course-desc">${esc(c.desc || '')}</p>
+          ${bar(pr.done, pr.items.length)}
+          <div class="btn-row">${courseCta(c, pr)}<a class="btn" href="#/courses/${c.id}">View all levels</a></div>
+        </article>`;
+      }).join('')}</div>${footer()}`;
+  }
+
+  function viewCourse(cid) {
+    const c = courseById(cid);
+    const pr = courseProgress(cid);
+    app.innerHTML = `<div class="crumbs"><a href="#/courses">Courses</a> / <span>${esc(c.title)}</span></div>
+      <div class="course-hero card">
+        <div class="course-top"><span class="course-icon big" aria-hidden="true">${c.icon || '📘'}</span>
+          <div><h1>${esc(c.title)}</h1><div class="course-meta"><span class="chip">${esc(c.level || '')}</span><span class="faint">${pr.items.length} levels · ${courseGroups(cid).length} parts</span></div></div></div>
+        <p class="course-tagline">${esc(c.tagline || '')}</p>
+        <p class="muted course-desc">${esc(c.desc || '')}</p>
+        ${bar(pr.done, pr.items.length)}
+        <div class="btn-row">${courseCta(c, pr)}</div>
+      </div>
+      ${courseGroups(cid).map(g => {
+        const done = g.items.filter(it => readMap['courses/' + it.id]).length;
+        return `<section class="group-block"><h2>${esc(partName(g.name))} <span class="faint" style="font-weight:500;font-size:14px">· ${done}/${g.items.length}</span></h2>
+        <div class="grid grid-2">${g.items.map(it => `<a class="card article-card" href="#/courses/${it.id}">
+          <h3><span>${readMap['courses/' + it.id] ? '✓ ' : ''}${esc(it.title)}</span>${it.focus ? '<span class="tag">Focus</span>' : ''}</h3>
+          <p>${esc(it.desc)}</p></a>`).join('')}</div></section>`;
+      }).join('')}
+      ${COURSES.length > 1 ? `<h2 class="section-title">Other courses</h2><div class="chip-list">${COURSES.filter(x => x.id !== cid).map(x => `<a class="chip" href="#/courses/${x.id}">${x.icon || ''} ${esc(x.title)}</a>`).join('')}</div>` : ''}
+      ${footer()}`;
+  }
+
+  function sidebarHtml(sec, cur, groups, course) {
     const S = M.sections[sec];
-    return S.groups.map(g => `<h4>${esc(g.name)}</h4>` + g.items.map(it =>
+    return (groups || S.groups).map(g => `<h4>${esc(course ? partName(g.name) : g.name)}</h4>` + g.items.map(it =>
       `<a href="#/${sec}/${it.id}" class="${it.id === cur ? 'active' : ''}"><span class="dot ${readMap[sec + '/' + it.id] ? 'read' : ''}"></span>${esc(it.title)}</a>`).join('')).join('');
   }
 
   async function viewArticle(sec, id) {
     const S = M.sections[sec];
-    const items = S.groups.flatMap(g => g.items);
+    const course = sec === 'courses' ? courseOfItem(id) : null;
+    const groups = course ? courseGroups(course.id) : S.groups;
+    const items = groups.flatMap(g => g.items);
     const i = items.findIndex(x => x.id === id);
     if (i < 0) return viewNotFound();
     const it = items[i];
@@ -419,16 +483,16 @@
     const key = sec + '/' + id;
     const prev = items[i - 1], next = items[i + 1];
     app.innerHTML = `<div class="article-layout">
-      <aside class="sidebar">${sidebarHtml(sec, id)}</aside>
+      <aside class="sidebar">${course ? `<a class="sidebar-course" href="#/courses/${course.id}">${course.icon || ''} ${esc(course.title)}</a>` : ''}${sidebarHtml(sec, id, groups, course)}</aside>
       <div>
-        <div class="crumbs"><a href="#/${sec}">${esc(S.title)}</a> / <span>${esc(it.title)}</span></div>
-        <details class="card mobile-toc"><summary>📚 ${esc(S.title)} — all topics</summary><div class="sidebar">${sidebarHtml(sec, id)}</div></details>
+        <div class="crumbs"><a href="#/${sec}">${esc(S.title)}</a> / ${course ? `<a href="#/courses/${course.id}">${esc(course.title)}</a> / ` : ''}<span>${esc(it.title)}</span></div>
+        <details class="card mobile-toc"><summary>📚 ${esc(course ? course.title : S.title)} — all ${course ? 'levels' : 'topics'}</summary><div class="sidebar">${sidebarHtml(sec, id, groups, course)}</div></details>
         ${toc.filter(t => t.lvl === 2).length > 2 ? `<details class="card" style="margin-bottom:18px;padding:12px 16px"><summary style="cursor:pointer;font-weight:600">On this page</summary><div class="prose" style="font-size:14.5px;margin-top:8px"><ul>${toc.filter(t => t.lvl === 2).map(t => `<li><a href="#/${sec}/${id}" data-anchor="${t.id}">${MD.inline(t.text)}</a></li>`).join('')}</ul></div></details>` : ''}
         <article class="prose">${body}</article>
-        <label class="card read-toggle"><input type="checkbox" class="check" data-read="${key}" ${readMap[key] ? 'checked' : ''}> <span><strong>Mark as completed</strong><br><span class="muted" style="font-size:14px">Tracks your progress through ${esc(S.title)}.</span></span></label>
+        <label class="card read-toggle"><input type="checkbox" class="check" data-read="${key}" ${readMap[key] ? 'checked' : ''}> <span><strong>Mark as completed</strong><br><span class="muted" style="font-size:14px">Tracks your progress through ${esc(course ? course.title : S.title)}.</span></span></label>
         <div class="pager">
           ${prev ? `<a class="card" href="#/${sec}/${prev.id}"><small>← Previous</small>${esc(prev.title)}</a>` : '<span></span>'}
-          ${next ? `<a class="card next" href="#/${sec}/${next.id}"><small>Next →</small>${esc(next.title)}</a>` : ''}
+          ${next ? `<a class="card next" href="#/${sec}/${next.id}"><small>Next →</small>${esc(next.title)}</a>` : course ? `<a class="card next" href="#/courses/${course.id}"><small>Last level ✓</small>Back to the ${esc(course.title)} overview</a>` : ''}
         </div>
         ${footer()}
       </div></div>`;
@@ -726,7 +790,7 @@
         </div>
         <div class="mock-checks">
           <span class="muted">Knowledge questions from:</span>
-          ${[['docs', 'C / C++ Docs'], ['design', 'Design'], ['math', 'Math'], ['learn', 'Learn'], ['courses', 'Courses (AI)']].filter(([v]) => M.sections[v]).map(([v, l]) => `<label><input type="checkbox" class="check" data-sec="${v}" ${pr.sections.includes(v) ? 'checked' : ''}> ${l}</label>`).join('')}
+          ${[['docs', 'C / C++ Docs'], ['design', 'Design'], ['math', 'Math'], ['learn', 'Learn'], ['courses', 'Courses']].filter(([v]) => M.sections[v]).map(([v, l]) => `<label><input type="checkbox" class="check" data-sec="${v}" ${pr.sections.includes(v) ? 'checked' : ''}> ${l}</label>`).join('')}
         </div>
         <div class="mock-checks">
           <label><input type="checkbox" class="check" data-pref-bool="focusOnly" ${pr.focusOnly ? 'checked' : ''}> Only my focus topics</label>
@@ -925,6 +989,8 @@
       } else if (top === 'primers' && PRIMERS.length) { markNav('problems'); if (parts[1]) await viewPrimer(parts[1]); else await viewPrimers();
       } else if (top === 'code' && window.PFIde) { markNav('problems'); await window.PFIde.view(app, parts, { toast, footer, solved, notFound: viewNotFound });
       } else if (top === 'mock') { await viewMock();
+      } else if (top === 'courses' && COURSES.length && (!parts[1] || courseById(parts[1]))) {
+        if (!parts[1]) viewCourses(); else viewCourse(parts[1]);
       } else if (M.sections[top]) {
         if (!parts[1]) viewSection(top); else await viewArticle(top, parts[1]);
       } else viewNotFound();

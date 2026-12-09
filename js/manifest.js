@@ -106,51 +106,56 @@ window.MANIFEST = {
   sections: {
     courses: {
       title: 'Courses',
-      blurb: 'Structured, hands-on courses. Robotics Math & Design: the vectors, transforms, calibration, registration, shape-modelling, planning and software patterns behind navigated surgical robots — with quizzes, coded examples and papers. AI & Machine Learning: from zero to building and training your own neural networks and CNNs — math made simple, every algorithm coded from scratch in Python (NumPy) and C++, then PyTorch. Each level has goals, theory, commented code, exercises with solutions, and external resources.',
+      blurb: 'Structured, step-by-step courses. Pick one and work through its levels in order: each level has goals, theory, commented code, quizzes, exercises with solutions, and links to further reading.',
+      // Each course is the set of groups tagged with its id, shown as its own page at #/courses/<id>.
+      catalog: [
+        { id: 'ai', icon: '🧠', title: 'AI & Machine Learning', level: 'Beginner → advanced', tagline: 'From zero to building and training your own neural networks, CNNs and transformers.', desc: 'The math made simple, every algorithm coded from scratch in Python (NumPy) and C++, then PyTorch: regression, classification, backpropagation, autograd, CNNs, RNNs, transformers, generative models, reinforcement learning and ML systems.' },
+        { id: 'robotics', icon: '🤖', title: 'Robotics Math & Design', level: 'Intermediate → advanced', tagline: 'The geometry, registration, planning and software design behind navigated surgical robots.', desc: 'Vectors and matrices, least squares, SVD and PCA, rotations and transforms, pivot calibration, point-cloud registration (Kabsch, ICP, GICP), shape models, RBF deformation, implant planning, voxel cutting simulation and software architecture patterns, with quizzes, coded examples and papers.' },
+      ],
       groups: [
-        { name: 'AI Course · Part I — Start here & the math you need', items: [
+        { name: 'AI Course · Part I — Start here & the math you need', course: 'ai', items: [
           { id: 'ai-00-start', title: 'Level 0 · Course Map & Setup', desc: 'What AI/ML/DL are, how this course maps to an MS in AI, and setting up Python, NumPy and a C++ toolchain.', focus: true },
           { id: 'ai-01-linear-algebra', title: 'Level 1 · Vectors & Matrices (made simple)', desc: 'Vectors, dot products, matrix multiplication and shapes — the language of every neural network. NumPy + C++.' },
           { id: 'ai-02-calculus', title: 'Level 2 · Derivatives, Gradients & the Chain Rule', desc: 'Slopes, partial derivatives, gradients, the chain rule and numerical gradient checking.' },
           { id: 'ai-03-probability', title: 'Level 3 · Probability & Statistics for ML', desc: 'Distributions, mean/variance, Bayes, likelihood, and where cross-entropy comes from.' },
         ] },
-        { name: 'AI Course · Part II — Classical Machine Learning', items: [
+        { name: 'AI Course · Part II — Classical Machine Learning', course: 'ai', items: [
           { id: 'ai-04-linear-regression', title: 'Level 4 · Linear Regression & Gradient Descent', desc: 'Your first learning algorithm, from scratch in Python and C++: loss, gradients, learning rate, feature scaling.', focus: true },
           { id: 'ai-05-logistic-regression', title: 'Level 5 · Logistic Regression & Classification', desc: 'Sigmoid, cross-entropy, decision boundaries, softmax, and how to measure a classifier.' },
           { id: 'ai-06-ml-practice', title: 'Level 6 · Generalisation & Classic Algorithms', desc: 'Overfitting, train/val/test, regularisation, cross-validation, k-NN, decision trees, k-means, PCA.' },
         ] },
-        { name: 'AI Course · Part III — Neural Networks from Scratch', items: [
+        { name: 'AI Course · Part III — Neural Networks from Scratch', course: 'ai', items: [
           { id: 'ai-07-neural-networks', title: 'Level 7 · Neurons, Layers & the Forward Pass', desc: 'Perceptrons, activations, multi-layer networks, and why XOR needs a hidden layer.', focus: true },
           { id: 'ai-08-backprop', title: 'Level 8 · Backpropagation, by Hand and in Code', desc: 'Derive backprop step by step, then train an MLP on handwritten digits in NumPy and in plain C++.', focus: true },
           { id: 'ai-09-autograd', title: 'Level 9 · Build Your Own Autograd Engine', desc: 'Computational graphs and automatic differentiation — a tiny PyTorch-like engine in Python and C++.' },
           { id: 'ai-10-training', title: 'Level 10 · Training Deep Networks Well', desc: 'Initialisation, SGD/momentum/Adam, batch norm, dropout, learning-rate schedules, debugging training.' },
         ] },
-        { name: 'AI Course · Part IV — Deep Learning', items: [
+        { name: 'AI Course · Part IV — Deep Learning', course: 'ai', items: [
           { id: 'ai-11-cnn', title: 'Level 11 · Convolutional Neural Networks (CNNs)', desc: 'Convolution and pooling from scratch (NumPy + C++), then a CNN that reads digits.', focus: true },
           { id: 'ai-12-pytorch', title: 'Level 12 · PyTorch in Practice (+ LibTorch C++)', desc: 'Tensors, autograd, nn.Module, DataLoader, GPU, saving models, and running them from C++.' },
           { id: 'ai-13-sequence-models', title: 'Level 13 · Embeddings, RNNs & LSTMs', desc: 'Text as numbers, recurrent networks, vanishing gradients, LSTM/GRU, a character-level model.' },
           { id: 'ai-14-transformers', title: 'Level 14 · Attention & Transformers', desc: 'Self-attention from scratch, the transformer block, and a tiny GPT you train yourself.' },
         ] },
-        { name: 'AI Course · Part V — Advanced Topics & Systems', items: [
+        { name: 'AI Course · Part V — Advanced Topics & Systems', course: 'ai', items: [
           { id: 'ai-15-generative', title: 'Level 15 · Generative Models', desc: 'Autoencoders, VAEs, GANs and diffusion — how models learn to create.' },
           { id: 'ai-16-reinforcement-learning', title: 'Level 16 · Reinforcement Learning', desc: 'MDPs, Q-learning, policy gradients and DQN, with a from-scratch grid world.' },
           { id: 'ai-17-ml-systems', title: 'Level 17 · ML Systems: Speed, Deployment & Edge AI', desc: 'Profiling, quantisation, ONNX, TensorRT, CUDA kernels for ML, TinyML on microcontrollers.' },
           { id: 'ai-18-capstone', title: 'Level 18 · Capstones, Papers & the MS Roadmap', desc: 'Capstone projects, how to read papers, the full master’s-level curriculum map and resource list.' },
         ] },
-        { name: 'Robotics Math & Design · Part I — Start here & core math', items: [
+        { name: 'Robotics Math & Design · Part I — Start here & core math', course: 'robotics', items: [
           { id: 'rb-00-start', title: 'Level 0 · Course Map, Setup & How to Study', desc: 'What a navigated surgical robot computes, the 10-week plan, and setting up C++ with Eigen and GLM (plus optional NumPy).', focus: true },
           { id: 'rb-01-vectors', title: 'Level 1 · Points, Vectors & 3D Geometry', desc: 'Units, norms, distances, angles, dot and cross products, projections, lines and planes — with hand calculations and GLM/Eigen code.' },
           { id: 'rb-02-matrices', title: 'Level 2 · Matrices & Linear Systems', desc: 'Multiplication, transpose, determinant, inverse, rank, Gaussian elimination/LU/QR/Cholesky, and conditioning.' },
           { id: 'rb-03-least-squares', title: 'Level 3 · Derivatives, Gradients & Least Squares', desc: 'Partial derivatives, gradients, Jacobians, residuals and RMS, normal equations vs QR, line and plane fitting, robust losses.' },
           { id: 'rb-04-eigen-svd', title: 'Level 4 · Eigenvalues, SVD & PCA', desc: 'Eigen-decomposition, power iteration, the SVD, covariance and PCA, best-fit planes and principal axes.' },
         ] },
-        { name: 'Robotics Math & Design · Part II — Rigid motion, tracking & calibration', items: [
+        { name: 'Robotics Math & Design · Part II — Rigid motion, tracking & calibration', course: 'robotics', items: [
           { id: 'rb-05-rotations', title: 'Level 5 · Frames & Rotations', desc: 'Bases and change of basis, rotation matrices, Euler angles and gimbal lock, axis–angle, quaternions and slerp.', focus: true },
           { id: 'rb-06-transforms', title: 'Level 6 · Homogeneous Transforms & Transform Chains', desc: '4×4 transforms, the aTb naming rule, composition and inverses, tracker graphs, tool tips, mirroring and layout pitfalls.', focus: true },
           { id: 'rb-07-pivot-calibration', title: 'Level 7 · Pivot & Sphere Calibration', desc: 'Recover a tool tip or a joint centre from poses: stacked least squares, sphere fits, quality metrics and coverage checks.' },
           { id: 'rb-08-anatomical-frames', title: 'Level 8 · Axes, Anatomical Frames & Nonlinear Least Squares', desc: 'Functional rotation axes, Gauss–Newton and Levenberg–Marquardt, landmark frames, relative bone pose and error propagation.' },
         ] },
-        { name: 'Robotics Math & Design · Part III — Registration & shape modelling', items: [
+        { name: 'Robotics Math & Design · Part III — Registration & shape modelling', course: 'robotics', items: [
           { id: 'rb-09-rigid-registration', title: 'Level 9 · Paired-Point Registration (Kabsch & Horn)', desc: 'Centroids, cross-covariance, the SVD and quaternion closed forms, reflections, FRE vs TRE.', focus: true },
           { id: 'rb-10-icp', title: 'Level 10 · ICP: Iterative Closest Point', desc: 'Nearest neighbours and k-d trees, point-to-point and point-to-plane ICP, outlier gating, annealing, restarts and degeneracy.', focus: true },
           { id: 'rb-11-global-registration', title: 'Level 11 · Global Registration, Distance Fields & GICP', desc: 'Local minima, distance fields, Go-ICP style branch-and-bound, RANSAC, and Generalized-ICP fine alignment.' },
@@ -158,11 +163,11 @@ window.MANIFEST = {
           { id: 'rb-13-rbf', title: 'Level 13 · RBF Interpolation & Mesh Deformation', desc: 'Gaussian and Wendland kernels, the saddle-point system with an affine tail, regularisation, smoothing and offsetting along normals.' },
           { id: 'rb-14-pipelines', title: 'Level 14 · Building Registration Pipelines', desc: 'Sparse-point, CT-style and MRI-style pipelines end to end: masking, gating, validation metrics, failure modes and async execution.' },
         ] },
-        { name: 'Robotics Math & Design · Part IV — Planning & cutting', items: [
+        { name: 'Robotics Math & Design · Part IV — Planning & cutting', course: 'robotics', items: [
           { id: 'rb-15-planning', title: 'Level 15 · Alignment, Implant Planning & Gap Balancing', desc: 'Mechanical axes and alignment angles, CPAK, implants as transforms, resection planes, gap metrics and weighted planning objectives.' },
           { id: 'rb-16-voxels', title: 'Level 16 · Voxels, Distance Fields & Cutting Simulation', desc: 'Voxel grids and voxelisation, distance transforms, swept-tool material removal, wall thickness and speed-control laws, safety boundaries.' },
         ] },
-        { name: 'Robotics Math & Design · Part V — Software architecture for robotic systems', items: [
+        { name: 'Robotics Math & Design · Part V — Software architecture for robotic systems', course: 'robotics', items: [
           { id: 'rb-17-threads', title: 'Level 17 · Layers, Startup & the Threading Model', desc: 'Layered architecture, MVC/MVVM, initialisation order, control/UI/service threads, queues, frame rates and clean shutdown.' },
           { id: 'rb-18-pubsub', title: 'Level 18 · Publish/Subscribe Middleware & DDS Concepts', desc: 'Topics, QoS, data feeds vs RPC, IDL and serialisation, snapshots and double buffering — and a tiny in-process bus in C++.' },
           { id: 'rb-19-reactive', title: 'Level 19 · Reactive Data Graphs & State Machines', desc: 'Dirty-flag dependency graphs, sync vs async computers, change versions, cycle detection, and workflow state machines.' },

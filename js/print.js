@@ -281,7 +281,7 @@
       }
       else {
         const n = M.sections[p.id].groups.reduce((s, g) => s + g.items.length, 0);
-        const label = { docs: 'C/C++ guides', design: 'design guides', math: 'math guides', learn: 'Learn guides', courses: 'course levels (AI & ML, Robotics Math & Design)' }[p.id] || p.title + ' guides';
+        const label = { docs: 'C/C++ guides', design: 'design guides', math: 'math guides', learn: 'Learn guides', courses: 'course levels' + (M.sections.courses && M.sections.courses.catalog ? ' (' + M.sections.courses.catalog.map(c => c.title).join(', ') + ')' : '') }[p.id] || p.title + ' guides';
         bits.push(n + ' ' + label);
       }
     }
