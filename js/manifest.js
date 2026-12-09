@@ -109,10 +109,36 @@ window.MANIFEST = {
       blurb: 'Structured, step-by-step courses. Pick one and work through its levels in order: each level has goals, theory, commented code, quizzes, exercises with solutions, and links to further reading.',
       // Each course is the set of groups tagged with its id, shown as its own page at #/courses/<id>.
       catalog: [
+        { id: 'python', icon: '🐍', title: 'Python Programming', level: 'Beginner → intermediate', tagline: 'Learn Python from your first program to clean, tested, idiomatic code and interview-ready problem solving.', desc: 'Values, strings, control flow and functions; lists, dicts, sets and comprehensions; errors, files, modules, classes and the standard library; then iterators, generators, decorators, context managers, type hints, testing, Pythonic interview patterns and three capstone projects. Every example is runnable, with quizzes and exercises with solutions.' },
         { id: 'ai', icon: '🧠', title: 'AI & Machine Learning', level: 'Beginner → advanced', tagline: 'From zero to building and training your own neural networks, CNNs and transformers.', desc: 'The math made simple, every algorithm coded from scratch in Python (NumPy) and C++, then PyTorch: regression, classification, backpropagation, autograd, CNNs, RNNs, transformers, generative models, reinforcement learning and ML systems.' },
         { id: 'robotics', icon: '🤖', title: 'Robotics Math & Design', level: 'Intermediate → advanced', tagline: 'The geometry, registration, planning and software design behind navigated surgical robots.', desc: 'Vectors and matrices, least squares, SVD and PCA, rotations and transforms, pivot calibration, point-cloud registration (Kabsch, ICP, GICP), shape models, RBF deformation, implant planning, voxel cutting simulation and software architecture patterns, with quizzes, coded examples and papers.' },
       ],
       groups: [
+        { name: 'Python · Part I — Basics', course: 'python', items: [
+          { id: 'py-00-start', title: 'Level 0 · Course Map, Setup & First Program', desc: 'Install Python, use the REPL and scripts, indentation, and reading tracebacks.', focus: true },
+          { id: 'py-01-values', title: 'Level 1 · Values, Variables & Types', desc: 'Numbers, floats, strings, booleans, None, conversions, input and f-string formatting.' },
+          { id: 'py-02-strings', title: 'Level 2 · Strings in Depth', desc: 'Indexing, slicing, split/join, the essential methods, ord/chr and efficient string building.' },
+          { id: 'py-03-control-flow', title: 'Level 3 · Conditions & Loops', desc: 'if/elif/else, for and while, range, enumerate, zip, break/continue, loop-else and match.' },
+          { id: 'py-04-functions', title: 'Level 4 · Functions', desc: 'Parameters, defaults, *args/**kwargs, the mutable-default trap, scope, recursion and lambdas.' },
+        ] },
+        { name: 'Python · Part II — Data Structures', course: 'python', items: [
+          { id: 'py-05-lists-tuples', title: 'Level 5 · Lists & Tuples', desc: 'List methods, sorting with keys, aliasing vs copying, the 2-D list trap, tuples and unpacking.' },
+          { id: 'py-06-dicts-sets', title: 'Level 6 · Dictionaries & Sets', desc: 'Hash maps and sets, Counter and defaultdict, set algebra and O(1) lookups.' },
+          { id: 'py-07-comprehensions', title: 'Level 7 · Comprehensions & Iteration Tools', desc: 'List/dict/set comprehensions, generator expressions, any/all, map/filter and itertools.' },
+        ] },
+        { name: 'Python · Part III — Writing Real Programs', course: 'python', items: [
+          { id: 'py-08-errors', title: 'Level 8 · Errors & Exceptions', desc: 'try/except/else/finally, raising, custom exceptions, the hierarchy and EAFP.' },
+          { id: 'py-09-files-modules', title: 'Level 9 · Files, Modules & Packages', desc: 'with open, pathlib, CSV and JSON, imports, __main__, venv, pip and argparse.' },
+          { id: 'py-10-classes', title: 'Level 10 · Classes & OOP', desc: 'Classes, properties, inheritance, composition, dunder methods and dataclasses.' },
+          { id: 'py-11-stdlib', title: 'Level 11 · The Standard Library Toolbox', desc: 'deque, heapq, bisect, functools.cache, math, random, datetime, re and timing.' },
+        ] },
+        { name: 'Python · Part IV — Intermediate Python', course: 'python', items: [
+          { id: 'py-12-iterators-generators', title: 'Level 12 · Iterators & Generators', desc: 'The iterator protocol, yield, yield from, lazy pipelines and class-based iterators.' },
+          { id: 'py-13-decorators-context', title: 'Level 13 · Closures, Decorators & Context Managers', desc: 'Closures and nonlocal, writing decorators (with arguments), and with-statement managers.' },
+          { id: 'py-14-typing-testing', title: 'Level 14 · Type Hints, Testing & Debugging', desc: 'Type hints and mypy, pytest, doctest, pdb/breakpoint() and logging.' },
+          { id: 'py-15-pythonic-interviews', title: 'Level 15 · Pythonic Code & Interviews', desc: 'Idioms, built-in complexities and Python templates for every common interview pattern.' },
+          { id: 'py-16-capstone', title: 'Level 16 · Capstone Projects', desc: 'Expense tracker, text adventure engine and log analyser, with full solutions and extensions.' },
+        ] },
         { name: 'AI Course · Part I — Start here & the math you need', course: 'ai', items: [
           { id: 'ai-00-start', title: 'Level 0 · Course Map & Setup', desc: 'What AI/ML/DL are, how this course maps to an MS in AI, and setting up Python, NumPy and a C++ toolchain.', focus: true },
           { id: 'ai-01-linear-algebra', title: 'Level 1 · Vectors & Matrices (made simple)', desc: 'Vectors, dot products, matrix multiplication and shapes — the language of every neural network. NumPy + C++.' },
