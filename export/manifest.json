@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-09T03:40:17.538Z",
+  "generated": "2026-12-09T04:09:42.628Z",
   "files": [
     {
       "part": "all",
       "title": "Everything",
       "file": "export/prepforge-complete.pdf",
       "pages": 2267,
-      "bytes": 12618893,
-      "hash": "0424fc1e6f"
+      "bytes": 12618300,
+      "hash": "39df1ce152"
     },
     {
       "part": "problems",
@@ -15,7 +15,7 @@
       "file": "export/prepforge-problems.pdf",
       "pages": 1065,
       "bytes": 5945133,
-      "hash": "8d75c73926"
+      "hash": "a93a8014e7"
     },
     {
       "part": "docs",
@@ -23,7 +23,7 @@
       "file": "export/prepforge-docs.pdf",
       "pages": 467,
       "bytes": 2755127,
-      "hash": "11495d8828"
+      "hash": "8ac45701aa"
     },
     {
       "part": "design",
@@ -31,7 +31,7 @@
       "file": "export/prepforge-design.pdf",
       "pages": 59,
       "bytes": 430621,
-      "hash": "894493f2d7"
+      "hash": "688e80073f"
     },
     {
       "part": "math",
@@ -39,7 +39,7 @@
       "file": "export/prepforge-math.pdf",
       "pages": 44,
       "bytes": 335605,
-      "hash": "784e31f316"
+      "hash": "7c15fe219f"
     },
     {
       "part": "learn",
@@ -47,15 +47,15 @@
       "file": "export/prepforge-learn.pdf",
       "pages": 85,
       "bytes": 564640,
-      "hash": "f154abc3ef"
+      "hash": "92e76b00c7"
     },
     {
       "part": "courses",
       "title": "Courses",
       "file": "export/prepforge-courses.pdf",
       "pages": 554,
-      "bytes": 3146548,
-      "hash": "12776e3256"
+      "bytes": 3145960,
+      "hash": "7bc41e9a1d"
     }
   ]
 }
