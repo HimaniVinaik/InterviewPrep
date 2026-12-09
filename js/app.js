@@ -225,7 +225,7 @@
     let html = `<div class="page-head"><h1>Problem Roadmap</h1>
       <p>Work top-down. Each node is a pattern; master the earlier ones first — later patterns build on them. Every problem has a hint, a C++ solution and an explanation behind <em>Show Answer</em>.</p></div>
       <div class="card" style="margin-bottom:20px">${bar(done, total)}
-        <div class="btn-row" style="margin-top:12px"><button class="btn btn-sm" data-action="random">${ICON.shuffle} Random unsolved</button><a class="btn btn-sm" href="#/problems/all">All problems list</a><a class="btn btn-sm" href="#/notes">📝 My notes</a><a class="btn btn-sm" href="#/mock">⏱ Mock interview</a>${PRIMERS.length ? '<a class="btn btn-sm" href="#/primers">📘 Concept primers</a>' : ''}</div>
+        <div class="btn-row" style="margin-top:12px"><button class="btn btn-sm" data-action="random">${ICON.shuffle} Random unsolved</button><a class="btn btn-sm" href="#/problems/all">All problems list</a><a class="btn btn-sm" href="#/notes">📝 My notes</a><a class="btn btn-sm" href="#/mock">⏱ Mock interview</a>${PRIMERS.length ? '<a class="btn btn-sm" href="#/primers">📘 Concept primers</a>' : ''}${window.PFIde ? '<a class="btn btn-sm" href="#/code">💻 Code editor</a>' : ''}</div>
         ${PRIMERS.length ? '<p class="muted" style="margin:12px 0 0;font-size:14px">Not sure you have the background for a problem? Press its <span class="prep-i inline" aria-hidden="true">i</span> button for the concepts it needs and a short course on each.</p>' : ''}</div>
       <div class="roadmap">`;
     M.patterns.levels.forEach((lvl, li) => {
@@ -325,6 +325,7 @@
       <div class="btn-row" style="margin:12px 0 4px">
         <label class="btn btn-sm"><input type="checkbox" class="check" data-solve="${p.key}" ${solved[p.key] ? 'checked' : ''} style="width:18px;height:18px"> Solved</label>
         <button class="btn btn-sm star ${starred[p.key] ? 'on' : ''}" data-star="${p.key}" style="font-size:14px">★ ${starred[p.key] ? 'Starred' : 'Star for review'}</button>
+        ${window.PFIde ? `<a class="btn btn-sm btn-primary" href="#/code/${p.pattern}/${p.slug}">💻 Code it</a>` : ''}
       </div>
       <div class="card panel"><h2>Problem</h2><div class="prose">${renderMd(p.prompt)}</div></div>
       ${p.hint ? `<div class="card panel"><h2>Hint</h2><div id="hintBox"><button class="btn btn-sm" id="hintBtn">💡 Show hint</button></div></div>` : ''}
@@ -922,6 +923,7 @@
       } else if (top === 'notes') { markNav('problems'); await viewNotes();
       } else if (top === 'export') { await viewExport();
       } else if (top === 'primers' && PRIMERS.length) { markNav('problems'); if (parts[1]) await viewPrimer(parts[1]); else await viewPrimers();
+      } else if (top === 'code' && window.PFIde) { markNav('problems'); await window.PFIde.view(app, parts, { toast, footer, solved, notFound: viewNotFound });
       } else if (top === 'mock') { await viewMock();
       } else if (M.sections[top]) {
         if (!parts[1]) viewSection(top); else await viewArticle(top, parts[1]);
@@ -991,7 +993,7 @@
         const p = pool[Math.floor(Math.random() * pool.length)];
         location.hash = `#/problems/${p.pattern}/${p.slug}`;
       } else if (a === 'export') {
-        const blob = new Blob([JSON.stringify({ solved, starred, read: readMap, notes, quiz: quizBest, mockHistory }, null, 1)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ solved, starred, read: readMap, notes, quiz: quizBest, mockHistory, code: savedCode() }, null, 1)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const l = document.createElement('a'); l.href = url; l.download = 'prepforge-progress.json'; l.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -1003,6 +1005,12 @@
             Object.assign(solved, d.solved || {}); Object.assign(starred, d.starred || {}); Object.assign(readMap, d.read || {}); Object.assign(notes, d.notes || {});
             for (const [k, v] of Object.entries(d.quiz || {})) { if (!quizBest[k] || (v && v.best > quizBest[k].best)) quizBest[k] = v; }
             if (Array.isArray(d.mockHistory)) { const ids = new Set(mockHistory.map(h => h.id)); d.mockHistory.forEach(h => { if (!ids.has(h.id)) mockHistory.push(h); }); mockHistory.sort((a, b) => b.date - a.date); saveMock(); }
+            if (d.code && typeof d.code === 'object') for (const [k, v] of Object.entries(d.code)) {
+              try {
+                const cur = JSON.parse(localStorage.getItem('pf.code:' + k) || 'null');
+                if (v && typeof v.src === 'string' && (!cur || (v.updated || 0) > (cur.updated || 0))) localStorage.setItem('pf.code:' + k, JSON.stringify(v));
+              } catch (e2) { /* storage full or blocked */ }
+            }
             save(); toast('Progress imported'); route();
           } catch (err) { toast('Invalid file'); }
         };
@@ -1010,6 +1018,18 @@
       }
     }
   });
+
+  // Code saved by the code editor (pf.code:<problem key>), included in the progress export.
+  function savedCode() {
+    const out = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('pf.code:')) out[k.slice(8)] = JSON.parse(localStorage.getItem(k));
+      }
+    } catch (e) { /* storage blocked */ }
+    return out;
+  }
 
   /* ---------------- Search ---------------- */
   const ov = $('#searchOverlay'), si = $('#searchInput'), sr = $('#searchResults');

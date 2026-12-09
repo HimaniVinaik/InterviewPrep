@@ -8,6 +8,8 @@ A static, mobile-friendly study site (dark mode included) for software / embedde
 - **Math** — complexity, discrete math, probability, number theory, binary/floats, embedded math (fixed-point, filters, PID, CRC), linear algebra, geometry, calculus for ML.
 - **Learn** — problem solving, data structures, algorithms, debugging, C++/C coding standards, testing, embedded fundamentals & Q&A, OS, computer architecture, Python, CUDA, AI/ML.
 
+- **Before you solve** — every problem has an **i** button with the knowledge it needs, warm-up problems and short concept primers (`content/primers/`, `content/problems/<pattern>.prep.md`, browsable at `#/primers`).
+- **Code editor** — `#/code`: write C++ or C for any problem in the browser, starting from a generated skeleton (`js/starter.js`). Code saves per problem in the browser (and in *Export progress*). **Run** compiles and runs with GCC on [Compiler Explorer](https://godbolt.org) (needs internet); editing works offline.
 - **Export data** — download the whole site as a formatted PDF book (or one PDF per section) to read offline on iPhone, iPad or computer: `#/export`, linked from the home page and every footer.
 
 Progress (solved, starred, guides completed) is stored in your browser's `localStorage`; use *Export/Import progress* in the footer to move it between devices.
