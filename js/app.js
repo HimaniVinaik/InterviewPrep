@@ -68,7 +68,7 @@
   });
 
   /* ---------------- Content loading (shared with the PDF export: js/content.js) ---------------- */
-  const { fetchText, loadProblems, answerTabs, allArticles, TREE_IDS, EXTRA_IDS, PATTERN_IDS } = window.PFContent;
+  const { fetchText, loadProblems, answerTabs, allArticles, TREE_IDS, EXTRA_IDS, PATTERN_IDS, PRIMERS, primerById, loadPrimer } = window.PFContent;
 
   /* ---------------- Helpers ---------------- */
   function bar(done, total) {
@@ -213,6 +213,7 @@
       <div><a class="ptitle" href="#/problems/${p.pattern}/${p.slug}">${esc(p.title)}</a>${hasNote(p.key) ? ' <span class="note-dot" title="You have notes on this problem">📝</span>' : ''}
         <div class="pmeta">${esc(M.patterns.meta[p.pattern].title)}${p.lc && p.lc !== '-' ? ' · LC ' + esc(p.lc) : ''}</div></div>
       <span class="diff ${p.difficulty}">${p.difficulty}</span>
+      ${p.prep ? `<button class="prep-btn" data-prep="${p.key}" aria-label="Before you solve: concepts for ${esc(p.title)}" title="Before you solve: what to know">i</button>` : '<span></span>'}
       <button class="star ${starred[p.key] ? 'on' : ''}" data-star="${p.key}" aria-label="Star for review">★</button>
     </div>`;
   }
@@ -224,7 +225,8 @@
     let html = `<div class="page-head"><h1>Problem Roadmap</h1>
       <p>Work top-down. Each node is a pattern; master the earlier ones first — later patterns build on them. Every problem has a hint, a C++ solution and an explanation behind <em>Show Answer</em>.</p></div>
       <div class="card" style="margin-bottom:20px">${bar(done, total)}
-        <div class="btn-row" style="margin-top:12px"><button class="btn btn-sm" data-action="random">${ICON.shuffle} Random unsolved</button><a class="btn btn-sm" href="#/problems/all">All problems list</a><a class="btn btn-sm" href="#/notes">📝 My notes</a><a class="btn btn-sm" href="#/mock">⏱ Mock interview</a></div></div>
+        <div class="btn-row" style="margin-top:12px"><button class="btn btn-sm" data-action="random">${ICON.shuffle} Random unsolved</button><a class="btn btn-sm" href="#/problems/all">All problems list</a><a class="btn btn-sm" href="#/notes">📝 My notes</a><a class="btn btn-sm" href="#/mock">⏱ Mock interview</a>${PRIMERS.length ? '<a class="btn btn-sm" href="#/primers">📘 Concept primers</a>' : ''}</div>
+        ${PRIMERS.length ? '<p class="muted" style="margin:12px 0 0;font-size:14px">Not sure you have the background for a problem? Press its <span class="prep-i inline" aria-hidden="true">i</span> button for the concepts it needs and a short course on each.</p>' : ''}</div>
       <div class="roadmap">`;
     M.patterns.levels.forEach((lvl, li) => {
       if (li) html += '<div class="rm-connector"></div>';
@@ -319,6 +321,7 @@
         ${p.lc && p.lc !== '-' ? `<span class="chip">LeetCode ${esc(p.lc)}</span>` : '<span class="chip">Classic</span>'}
         ${p.url ? `<a class="btn btn-sm" href="${p.url}" target="_blank" rel="noopener">Practice on LeetCode ${ICON.ext}</a>` : ''}
       </div>
+      ${p.prep ? `<button class="card prep-callout" data-prep="${p.key}"><span class="prep-i" aria-hidden="true">i</span><span><strong>Before you solve</strong><br><span class="muted">The data structures and concepts this problem needs, with a short course on each${p.prep.concepts.length ? ' (' + p.prep.concepts.length + ')' : ''}.</span></span><span class="prep-go" aria-hidden="true">›</span></button>` : ''}
       <div class="btn-row" style="margin:12px 0 4px">
         <label class="btn btn-sm"><input type="checkbox" class="check" data-solve="${p.key}" ${solved[p.key] ? 'checked' : ''} style="width:18px;height:18px"> Solved</label>
         <button class="btn btn-sm star ${starred[p.key] ? 'on' : ''}" data-star="${p.key}" style="font-size:14px">★ ${starred[p.key] ? 'Starred' : 'Star for review'}</button>
@@ -452,8 +455,8 @@
       : '';
     return st;
   }
-  function initQuizzes(articleKey) {
-    app.querySelectorAll('.quiz').forEach((qz, n) => { qz.dataset.quiz = articleKey + '#' + n; drawQuizScore(qz); });
+  function initQuizzes(articleKey, root) {
+    (root || app).querySelectorAll('.quiz').forEach((qz, n) => { qz.dataset.quiz = articleKey + '#' + n; drawQuizScore(qz); });
   }
   function answerQuiz(btn) {
     const q = btn.closest('.quiz-q'), qz = btn.closest('.quiz');
@@ -484,6 +487,124 @@
       q.querySelector('.quiz-expl').hidden = true;
     });
     drawQuizScore(qz);
+  }
+
+  /* ---------------- "Before you solve": concept primers for each problem ---------------- */
+  const primerQuizText = id => {
+    const b = quizBest['primers/' + id + '#0'];
+    return b ? `quiz best ${b.best}/${b.total}` : '';
+  };
+  async function primerHtml(id) {
+    const text = await loadPrimer(id);
+    return renderMd(text.replace(/\r\n?/g, '\n').replace(/^#\s+.*\n/, ''));
+  }
+  // Problems whose "Before you solve" lists this concept.
+  async function problemsUsing(id) {
+    const P = await loadProblems();
+    return PATTERN_IDS.flatMap(pid => P[pid].problems).filter(p => p.prep && p.prep.concepts.includes(id));
+  }
+  const usedByHtml = list => list.length ? `<div class="primer-used"><h3>Problems that use this</h3><div class="primer-links">${list.map(p =>
+    `<a href="#/problems/${p.pattern}/${p.slug}">${solved[p.key] ? '✓ ' : ''}${esc(p.title)}</a>`).join('')}</div></div>` : '';
+
+  let prepOpener = null;
+  function closePrep() {
+    const ov = document.getElementById('prepOverlay');
+    if (!ov) return;
+    ov.remove();
+    document.body.classList.remove('modal-open');
+    if (prepOpener && document.contains(prepOpener)) prepOpener.focus();
+    prepOpener = null;
+  }
+  async function openPrep(key, opener) {
+    const P = await loadProblems();
+    const [pid, slug] = key.split('/');
+    const p = P[pid] && P[pid].problems.find(x => x.slug === slug);
+    if (!p || !p.prep) return;
+    closePrep();
+    prepOpener = opener || null;
+    const onProblemPage = location.hash.replace(/^#\/?/, '') === 'problems/' + key;
+    const all = PATTERN_IDS.flatMap(x => P[x].problems);
+    const warm = p.prep.warmup.map(w => all.find(x => x.key === w)).filter(Boolean);
+    const concepts = p.prep.concepts.map(primerById).filter(Boolean);
+    const ov = document.createElement('div');
+    ov.className = 'prep-overlay'; ov.id = 'prepOverlay';
+    ov.innerHTML = `<div class="prep-panel" role="dialog" aria-modal="true" aria-labelledby="prepTitle">
+      <div class="prep-head">
+        <div><div class="prep-kicker">Before you solve</div><h2 id="prepTitle">${esc(p.title)}</h2>
+          <div class="prep-meta"><span class="diff ${p.difficulty}">${p.difficulty}</span><span class="faint">${esc(M.patterns.meta[p.pattern].title)}</span></div></div>
+        <button class="icon-btn" id="prepClose" aria-label="Close">✕</button>
+      </div>
+      <div class="prep-body">
+        <div class="prose prep-gaps">${renderMd(p.prep.md)}</div>
+        ${concepts.length ? `<h3 class="prep-sub">Concept courses <span class="faint">(${concepts.length})</span></h3>
+        <p class="faint prep-note">Open each one you aren't fully confident about. Each has an explanation, C++ code, common mistakes and a quick quiz.</p>
+        <div class="primer-list">${concepts.map(c => `<details class="primer" data-primer="${c.id}">
+          <summary><span class="primer-name">${esc(c.title)}</span><span class="primer-desc">${esc(c.desc)}</span><span class="primer-best faint" data-best="${c.id}">${primerQuizText(c.id)}</span></summary>
+          <div class="primer-body prose"><p class="faint">Loading…</p></div></details>`).join('')}</div>` : ''}
+        ${warm.length ? `<h3 class="prep-sub">Warm up first</h3><p class="faint prep-note">Easier problems that practise the same building blocks.</p>
+        <div class="primer-links">${warm.map(w => `<a href="#/problems/${w.pattern}/${w.slug}">${solved[w.key] ? '✓ ' : ''}${esc(w.title)} <span class="diff ${w.difficulty}">${w.difficulty}</span></a>`).join('')}</div>` : ''}
+      </div>
+      <div class="prep-foot">
+        <a class="btn btn-sm" href="#/primers">📘 All primers</a>
+        ${onProblemPage ? '<button class="btn btn-primary btn-sm" id="prepDone">I\'m ready — start solving</button>'
+          : `<a class="btn btn-primary btn-sm" href="#/problems/${p.pattern}/${p.slug}">Open the problem →</a>`}
+      </div></div>`;
+    document.body.appendChild(ov);
+    document.body.classList.add('modal-open');
+    const panel = ov.querySelector('.prep-panel');
+    ov.addEventListener('click', ev => {
+      if (ev.target === ov || ev.target.closest('#prepClose') || ev.target.closest('#prepDone')) { closePrep(); return; }
+      if (ev.target.closest('a[href^="#"]')) closePrep();          // navigating away: the route change redraws the page
+    });
+    ov.querySelectorAll('details.primer').forEach(d => d.addEventListener('toggle', async () => {
+      if (!d.open || d.dataset.loaded) return;
+      d.dataset.loaded = '1';
+      const body = d.querySelector('.primer-body');
+      const id = d.dataset.primer;
+      try {
+        body.innerHTML = await primerHtml(id) + usedByHtml((await problemsUsing(id)).filter(x => x.key !== p.key)) +
+          `<p><a href="#/primers/${id}">Open as a full page →</a></p>`;
+        initQuizzes('primers/' + id, body);
+      } catch (err) { body.innerHTML = `<p>Couldn't load this primer: ${esc(err.message)}</p>`; delete d.dataset.loaded; }
+    }));
+    ov.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') { ev.stopPropagation(); closePrep(); return; }
+      if (ev.key !== 'Tab') return;                                   // keep keyboard focus inside the dialog
+      const f = [...panel.querySelectorAll('a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
+      if (!f.length) return;
+      if (ev.shiftKey && document.activeElement === f[0]) { ev.preventDefault(); f[f.length - 1].focus(); }
+      else if (!ev.shiftKey && document.activeElement === f[f.length - 1]) { ev.preventDefault(); f[0].focus(); }
+    });
+    $('#prepClose', ov).focus();
+  }
+  window.addEventListener('hashchange', closePrep);
+
+  async function viewPrimers() {
+    const P = await loadProblems();
+    const counts = {};
+    PATTERN_IDS.forEach(pid => P[pid].problems.forEach(p => (p.prep ? p.prep.concepts : []).forEach(c => { counts[c] = (counts[c] || 0) + 1; })));
+    app.innerHTML = `<div class="crumbs"><a href="#/problems">Problems</a> / <span>Concept primers</span></div>
+      <div class="page-head"><h1>Concept Primers</h1>
+      <p>Short courses on the data structures and techniques behind the problems. Every problem's <span class="prep-i inline" aria-hidden="true">i</span> <em>Before you solve</em> button points to the ones it needs — or work through them in order here.</p></div>
+      ${M.primers.groups.map(g => `<section class="group-block"><h2>${esc(g.name)}</h2>
+        <div class="grid grid-2">${g.items.map(it => `<a class="card article-card" href="#/primers/${it.id}">
+          <h3><span>${esc(it.title)}</span>${counts[it.id] ? `<span class="tag tag-soft">${counts[it.id]} problem${counts[it.id] > 1 ? 's' : ''}</span>` : ''}</h3>
+          <p>${esc(it.desc)}</p>${primerQuizText(it.id) ? `<p class="faint" style="margin-top:6px;font-size:13px">${primerQuizText(it.id)}</p>` : ''}</a>`).join('')}</div></section>`).join('')}${footer()}`;
+  }
+  async function viewPrimer(id) {
+    const it = primerById(id);
+    if (!it) return viewNotFound();
+    const i = PRIMERS.indexOf(it), prev = PRIMERS[i - 1], next = PRIMERS[i + 1];
+    const [html, used] = await Promise.all([primerHtml(id), problemsUsing(id)]);
+    app.innerHTML = `<div class="crumbs"><a href="#/problems">Problems</a> / <a href="#/primers">Concept primers</a> / <span>${esc(it.group)}</span></div>
+      <div class="page-head"><h1>${esc(it.title)}</h1><p>${esc(it.desc)}</p></div>
+      <article class="prose">${html}</article>
+      ${usedByHtml(used)}
+      <div class="pager">
+        ${prev ? `<a class="card" href="#/primers/${prev.id}"><small>← Previous</small>${esc(prev.title)}</a>` : '<span></span>'}
+        ${next ? `<a class="card next" href="#/primers/${next.id}"><small>Next →</small>${esc(next.title)}</a>` : ''}
+      </div>${footer()}`;
+    initQuizzes('primers/' + id);
   }
 
   /* ---------------- Mock interview ---------------- */
@@ -800,6 +921,7 @@
         else await viewProblem(parts[1], parts[2]);
       } else if (top === 'notes') { markNav('problems'); await viewNotes();
       } else if (top === 'export') { await viewExport();
+      } else if (top === 'primers' && PRIMERS.length) { markNav('problems'); if (parts[1]) await viewPrimer(parts[1]); else await viewPrimers();
       } else if (top === 'mock') { await viewMock();
       } else if (M.sections[top]) {
         if (!parts[1]) viewSection(top); else await viewArticle(top, parts[1]);
@@ -842,6 +964,8 @@
       });
       return;
     }
+    const prepBtn = e.target.closest('[data-prep]');
+    if (prepBtn) { e.preventDefault(); openPrep(prepBtn.dataset.prep, prepBtn); return; }
     const qopt = e.target.closest('.quiz-opt');
     if (qopt) { answerQuiz(qopt); return; }
     const qreset = e.target.closest('.quiz-reset');
@@ -927,7 +1051,8 @@
     } else if (e.key === 'Enter' && els[sel]) { location.hash = els[sel].getAttribute('href'); closeSearch(); }
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !ov.hidden) closeSearch();
+    if (e.key === 'Escape' && document.getElementById('prepOverlay')) closePrep();
+    else if (e.key === 'Escape' && !ov.hidden) closeSearch();
     else if (e.key === '/' && ov.hidden && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); }
   });
 

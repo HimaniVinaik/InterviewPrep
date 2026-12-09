@@ -65,6 +65,7 @@
       (p.lc && p.lc !== '-' ? '<span class="chip">LeetCode ' + esc(p.lc) + '</span>' : '<span class="chip">Classic</span>') +
       (p.url ? '<a class="chip link" href="' + esc(p.url) + '">Practice online ↗</a>' : '') + '</div>';
     h += '<h4 class="block-title">Problem</h4><div class="prose">' + md(p.prompt, 3, pre) + '</div>';
+    if (p.prep) h += prepBlock(p, pre);
     if (p.hint) h += '<div class="hint"><div class="hint-label">💡 Hint</div><div class="prose">' + md(p.hint, 4, pre + '-hint') + '</div></div>';
     h += '<h4 class="block-title answer-title">' + (tabs.length > 1 ? 'Solutions (' + tabs.length + ' approaches)' : 'Solution') + '</h4>';
     tabs.forEach((t, i) => {
@@ -80,10 +81,50 @@
     return h + '</section>';
   }
 
+  // "Before you solve": the knowledge-gap notes the site shows behind each problem's ⓘ button.
+  let probByKey = {};
+  const primerAnchor = id => 'primer-' + id;
+  function prepBlock(p, pre) {
+    const concepts = p.prep.concepts.map(id => C.primerById(id)).filter(Boolean);
+    const warm = p.prep.warmup.map(k => probByKey[k]).filter(Boolean);
+    let h = '<div class="prep-box"><div class="prep-label">📘 Before you solve: knowledge to have first</div>';
+    if (concepts.length) h += '<p class="prep-concepts"><strong>Concept primers:</strong> ' +
+      concepts.map(c => '<a href="#' + primerAnchor(c.id) + '">' + esc(c.title) + '</a>').join(' · ') + '</p>';
+    h += '<div class="prose">' + md(p.prep.md, 4, pre + '-prep') + '</div>';
+    if (warm.length) h += '<p class="prep-concepts"><strong>Warm up first:</strong> ' +
+      warm.map(w => '<a href="#' + probAnchor(w) + '">' + esc(w.title) + '</a>').join(' · ') + '</p>';
+    return h + '</div>';
+  }
+
+  async function renderPrimers(toc) {
+    if (!C.PRIMERS.length) return '';
+    const anchor = 'primers';
+    const entry = { id: anchor, title: 'Appendix: Concept primers', level: 1, items: [] };
+    let body = '<section class="chapter pattern" id="' + anchor + '"><div class="chapter-kicker">Appendix · ' + C.PRIMERS.length + ' primers</div>';
+    body += '<h2>' + target(anchor, entry.title, 1) + 'Appendix: Concept primers</h2><p class="lede">Short courses on the data structures and techniques the problems rely on. Each problem\'s "Before you solve" box links to the primers it needs.</p></section>';
+    const texts = await Promise.all(C.PRIMERS.map(it => C.loadPrimer(it.id).catch(e => {
+      state.errors.push('primers/' + it.id + ': ' + e.message);
+      return '# ' + it.title + '\n\n*This primer could not be loaded.*';
+    })));
+    C.PRIMERS.forEach((it, k) => {
+      const a = primerAnchor(it.id);
+      const text = texts[k].replace(/\r\n?/g, '\n').replace(/^#\s+.*$/m, '');
+      body += '<section class="problem primer-chapter" id="' + a + '">';
+      body += '<h3 class="problem-title">' + target(a, it.title, 2) + esc(it.title) + '</h3>';
+      body += '<div class="problem-meta"><span class="chip">' + esc(it.group) + '</span></div>';
+      body += '<div class="prose">' + md(text, 2, a) + '</div></section>';
+      entry.items.push({ id: a, title: it.title, level: 2 });
+    });
+    toc.push(entry);
+    return body;
+  }
+
   async function renderProblemsPart(part) {
     const P = await C.loadProblems();
     const toc = [];
     let body = '';
+    probByKey = {};
+    Object.values(P).forEach(pat => pat.problems.forEach(p => { probByKey[p.pattern + '/' + p.slug] = p; }));
     C.PATTERN_IDS.forEach((id, pi) => {
       const pat = P[id];
       if (pat.error) state.errors.push('problems/' + id + ': ' + pat.error);
@@ -101,6 +142,7 @@
       });
       toc.push(entry);
     });
+    body += await renderPrimers(toc);
     return { toc, body };
   }
 
@@ -233,7 +275,10 @@
   function countAll(parts, probs) {
     const bits = [];
     for (const p of parts) {
-      if (p.id === 'problems') bits.push(probs + ' problems with solutions');
+      if (p.id === 'problems') {
+        bits.push(probs + ' problems with solutions and "before you solve" notes');
+        if (C.PRIMERS.length) bits.push(C.PRIMERS.length + ' concept primers');
+      }
       else {
         const n = M.sections[p.id].groups.reduce((s, g) => s + g.items.length, 0);
         const label = { docs: 'C/C++ guides', design: 'design guides', math: 'math guides', learn: 'Learn guides', courses: 'course levels (AI & ML, Robotics Math & Design)' }[p.id] || p.title + ' guides';
@@ -250,7 +295,7 @@
     let probCount = 0;
     for (const part of parts) {
       const r = part.id === 'problems' ? await renderProblemsPart(part) : await renderSectionPart(part);
-      if (part.id === 'problems') probCount = r.toc.reduce((s, e) => s + (e.items ? e.items.length : 0), 0);
+      if (part.id === 'problems') probCount = r.toc.filter(e => e.id !== 'primers').reduce((s, e) => s + (e.items ? e.items.length : 0), 0);
       part.toc = r.toc;
       out.push('<section class="part" id="part-' + part.id + '"><div class="part-inner">' +
         '<div class="part-kicker">Part ' + (out.length + 1) + '</div>' +

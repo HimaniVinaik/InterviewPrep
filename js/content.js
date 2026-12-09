@@ -101,6 +101,32 @@
     return pat;
   }
 
+  // Companion file <pattern>.prep.md: "## <slug>" blocks with "- concepts: a, b" and "- warmup: pattern/slug, …"
+  // metadata lines, then markdown describing the knowledge to have before attempting the problem.
+  function mergePrep(pat, text) {
+    const bySlug = {};
+    pat.problems.forEach(p => { bySlug[p.slug] = p; });
+    text.replace(/\r\n?/g, '\n').split(/\n(?=## )/).forEach(chunk => {
+      if (!chunk.startsWith('## ')) return;
+      const nl = chunk.indexOf('\n');
+      const p = bySlug[chunk.slice(3, nl < 0 ? undefined : nl).trim()];
+      if (!p || nl < 0) return;
+      const lines = chunk.slice(nl + 1).split('\n');
+      const meta = {};
+      while (lines.length && /^\s*-\s*\w+\s*:/.test(lines[0])) {
+        const m = lines.shift().match(/^\s*-\s*(\w+)\s*:\s*(.*)$/);
+        meta[m[1].toLowerCase()] = m[2].split(',').map(x => x.trim()).filter(Boolean);
+      }
+      p.prep = { concepts: meta.concepts || [], warmup: meta.warmup || [], md: lines.join('\n').trim() };
+    });
+    return pat;
+  }
+
+  // Concept primers (content/primers/<id>.md), listed in MANIFEST.primers.
+  const PRIMERS = (M.primers ? M.primers.groups : []).flatMap(g => g.items.map(it => ({ ...it, group: g.name })));
+  const primerById = id => PRIMERS.find(x => x.id === id);
+  const loadPrimer = id => fetchText('content/primers/' + id + '.md');
+
   let problemsPromise = null;
   function loadProblems() {
     if (!problemsPromise) {
@@ -109,6 +135,7 @@
           .then(pat => fetchText('content/problems/' + id + '.more.md').then(t => mergeMore(pat, t), () => pat))
           .then(pat => fetchText('content/problems/' + id + '.complexity.md').then(t => mergeMore(pat, t), () => pat))
           .then(pat => fetchText('content/problems/' + id + '.solutions.md').then(t => mergeSolutions(pat, t), () => pat))
+          .then(pat => fetchText('content/problems/' + id + '.prep.md').then(t => mergePrep(pat, t), () => pat))
           .catch(e => ({ id, intro: '⚠️ ' + e.message, problems: [], error: e.message }))
       )).then(list => { const o = {}; list.forEach(p => { o[p.id] = p; }); return o; });
     }
@@ -134,5 +161,5 @@
     return out;
   }
 
-  global.PFContent = { fetchText, loadProblems, answerTabs, allArticles, TREE_IDS, EXTRA_IDS, PATTERN_IDS };
+  global.PFContent = { fetchText, loadProblems, answerTabs, allArticles, TREE_IDS, EXTRA_IDS, PATTERN_IDS, PRIMERS, primerById, loadPrimer };
 })(window);

@@ -41,6 +41,68 @@ window.MANIFEST = {
     },
   },
 
+  // Concept primers: short courses on the data structures and techniques the problems rely on.
+  // Each lives at content/primers/<id>.md and is opened from a problem's "Before you solve" (ⓘ) button.
+  primers: {
+    groups: [
+      { name: 'Foundations', items: [
+        { id: 'big-o', title: 'Big-O & Complexity Analysis', desc: 'Count the work, recognise the common growth rates, amortised cost, and read the target complexity off the input size.' },
+        { id: 'cpp-stl', title: 'The C++ STL Toolbox', desc: 'vector, string, pair, iterators, <algorithm>, lambdas and references — the everyday interview kit.' },
+        { id: 'arrays-strings', title: 'Arrays & Strings', desc: 'Indexing, in-place edits, characters as numbers, building strings efficiently.' },
+        { id: 'hashing', title: 'Hash Maps & Sets', desc: 'How hashing gives O(1) lookups, counting with maps, choosing keys, and the pitfalls.' },
+        { id: 'sorting', title: 'Sorting & Comparators', desc: 'std::sort, custom comparators, stability, and counting/bucket sort for small key ranges.' },
+        { id: 'recursion', title: 'Recursion & the Call Stack', desc: 'Base cases, trusting the recursive call, recursion trees and stack depth.' },
+        { id: 'number-math', title: 'Integer Math & Overflow', desc: 'Division and modulo, digits, overflow checks, gcd, primes and fast exponentiation.' },
+        { id: 'bits', title: 'Bit Manipulation', desc: 'Binary representation, two\'s complement, masks, shifts and the XOR tricks.' },
+      ] },
+      { name: 'Linear Techniques', items: [
+        { id: 'two-pointers', title: 'Two Pointers', desc: 'Converging and same-direction pointers, and why each step can discard a candidate.' },
+        { id: 'sliding-window', title: 'Sliding Windows', desc: 'Grow and shrink a window while maintaining an invariant; fixed vs variable windows.' },
+        { id: 'prefix-sums', title: 'Prefix Sums & Products', desc: 'Precompute running totals to answer range questions in O(1).' },
+        { id: 'binary-search', title: 'Binary Search', desc: 'Invariants, off-by-one-proof templates, and binary search on the answer.' },
+        { id: 'kadane', title: 'Running State & Kadane\'s Algorithm', desc: 'Carry the best answer ending here through one pass: max subarray, stock profit, products.' },
+        { id: 'matrices', title: '2-D Grids & Matrices', desc: 'Row/column indexing, neighbours, layer-by-layer traversal, transposes and rotations.' },
+        { id: 'string-parsing', title: 'String Parsing & Matching', desc: 'Scanning with an index, tokenising, length-prefix encoding and substring search.' },
+      ] },
+      { name: 'Linear Data Structures', items: [
+        { id: 'stack', title: 'Stacks', desc: 'LIFO, matching brackets, evaluating expressions, undo history.' },
+        { id: 'monotonic-stack', title: 'Monotonic Stacks', desc: 'Next greater/smaller element in O(n) and the histogram family.' },
+        { id: 'queue-deque', title: 'Queues & Deques', desc: 'FIFO processing, std::deque, and the monotonic deque for window maxima.' },
+        { id: 'linked-list', title: 'Linked Lists', desc: 'Nodes and pointers, dummy heads, reversal, fast/slow pointers and cycle detection.' },
+        { id: 'class-design', title: 'Designing Data-Structure Classes', desc: 'Turn an API spec into members and invariants by combining containers (LRU, min-stack, …).' },
+        { id: 'ordered-containers', title: 'Ordered Maps & Sets', desc: 'std::map / std::set / multiset, lower_bound and upper_bound, and when ordering matters.' },
+      ] },
+      { name: 'Trees & Heaps', items: [
+        { id: 'binary-trees', title: 'Binary Trees & DFS', desc: 'Tree structure, pre/in/post-order, returning values up the tree, and height.' },
+        { id: 'bfs', title: 'Breadth-First Search', desc: 'Level-order traversal, shortest paths in unweighted graphs, multi-source BFS on grids.' },
+        { id: 'bst', title: 'Binary Search Trees', desc: 'The ordering invariant, in-order = sorted, searching and validating with bounds.' },
+        { id: 'heap', title: 'Heaps & Priority Queues', desc: 'std::priority_queue, min vs max heaps, top-K and the two-heap median.' },
+        { id: 'trie', title: 'Tries (Prefix Trees)', desc: 'Nodes with children per character, insert/search/startsWith, and DFS over a trie.' },
+      ] },
+      { name: 'Graphs', items: [
+        { id: 'graphs', title: 'Graph Representations & DFS', desc: 'Adjacency lists, grids as graphs, visited sets, connected components.' },
+        { id: 'topo-sort', title: 'Topological Sort & Cycle Detection', desc: 'Dependencies as DAGs: Kahn\'s algorithm and DFS colouring.' },
+        { id: 'union-find', title: 'Union-Find (Disjoint Sets)', desc: 'find/union with path compression and union by rank; connectivity on the fly.' },
+        { id: 'shortest-paths', title: 'Shortest Paths: Dijkstra & Bellman-Ford', desc: 'Weighted shortest paths, the priority-queue pattern, and limited-edge relaxation.' },
+        { id: 'mst', title: 'Minimum Spanning Trees', desc: 'Prim\'s and Kruskal\'s algorithms and why the greedy choice is safe.' },
+        { id: 'euler-path', title: 'Eulerian Paths', desc: 'Using every edge exactly once: degree conditions and Hierholzer\'s algorithm.' },
+      ] },
+      { name: 'Search & Optimisation', items: [
+        { id: 'backtracking', title: 'Backtracking', desc: 'Choose, explore, un-choose: subsets, permutations, pruning and skipping duplicates.' },
+        { id: 'dp-intro', title: 'Dynamic Programming Fundamentals', desc: 'States, transitions, base cases; memoisation vs tabulation on 1-D problems.' },
+        { id: 'dp-2d', title: '2-D DP: Grids & Two Sequences', desc: 'Tables indexed by (i, j): grid paths, LCS, edit distance, and space optimisation.' },
+        { id: 'knapsack', title: 'Knapsack Patterns', desc: '0/1 vs unbounded knapsack, counting vs optimising, and loop order.' },
+        { id: 'interval-dp', title: 'Palindromes & Interval DP', desc: 'Expand around centres, dp over substrings [i..j], and "last action" interval DP.' },
+        { id: 'greedy', title: 'Greedy Algorithms', desc: 'Making a locally best choice and proving it with exchange arguments.' },
+        { id: 'intervals', title: 'Intervals & Sweep Lines', desc: 'Sort by start or end, overlap tests, merging, and counting overlaps with events.' },
+      ] },
+      { name: 'C & Embedded', items: [
+        { id: 'c-memory', title: 'Pointers, Memory & Undefined Behaviour', desc: 'Pointer arithmetic, the memory layout, aliasing, alignment and the classic UB traps.' },
+        { id: 'embedded-c', title: 'Embedded C Essentials', desc: 'volatile, memory-mapped registers, bit fields, endianness, fixed-width types and state machines.' },
+      ] },
+    ],
+  },
+
   sections: {
     courses: {
       title: 'Courses',

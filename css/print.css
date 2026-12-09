@@ -81,6 +81,10 @@ a { color: var(--accent); text-decoration: none; }
 .block-title { font-size: 10.5pt; margin: 12pt 0 4pt; padding-bottom: 2pt; border-bottom: 1.5pt solid var(--accent); break-after: avoid; }
 .hint { margin: 8pt 0; padding: 6pt 9pt; background: #fff8e6; border-left: 3pt solid var(--medium); border-radius: 3pt; break-inside: avoid; }
 .hint-label { font-weight: 700; font-size: 8.5pt; color: var(--medium); }
+.prep-box { margin: 8pt 0; padding: 6pt 9pt; background: #eef4ff; border-left: 3pt solid #3b6fd8; border-radius: 3pt; }
+.prep-label { font-weight: 700; font-size: 8.5pt; color: #2d5bb8; margin-bottom: 2pt; }
+.prep-concepts { font-size: 9pt; margin: 3pt 0; }
+.prep-concepts a { color: #2d5bb8; text-decoration: none; }
 .approach { margin: 8pt 0 10pt; }
 .approach-title { font-size: 10pt; margin: 8pt 0 3pt; color: var(--text); break-after: avoid; }
 .approach.optimal > .approach-title { color: var(--accent); }
